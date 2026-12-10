@@ -228,7 +228,7 @@ class MainActivity : Activity(), EditorView.Listener {
         val base = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(lighten(theme.bar, 0.08f), theme.bar)
-        ).apply { cornerRadii = if (topLine) floatArrayOf(dp(22f), dp(22f), dp(22f), dp(22f), 0f, 0f, 0f, 0f) else floatArrayOf(0f,0f,0f,0f,0f,0f,0f,0f) }
+        ).apply { cornerRadii = if (topLine) floatArrayOf(dpf(22f), dpf(22f), dpf(22f), dpf(22f), 0f, 0f, 0f, 0f) else floatArrayOf(0f,0f,0f,0f,0f,0f,0f,0f) }
         val hair = GradientDrawable().apply { setColor(goldAlpha(0.35f)) }
         val layer = LayerDrawable(arrayOf(base, hair))
         layer.setLayerHeight(1, dp(2).toInt())
@@ -238,7 +238,7 @@ class MainActivity : Activity(), EditorView.Listener {
 
     /** Panel / tool bar surface: rounded top, gradient, gold hairline on top. */
     private fun panelBg(): Drawable {
-        val r = dp(22f)
+        val r = dpf(22f)
         val base = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(lighten(theme.panel, 0.10f), theme.panel)
@@ -252,14 +252,14 @@ class MainActivity : Activity(), EditorView.Listener {
     /** Gold 3D pill for the Save button. */
     private fun saveBg(): Drawable = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(gold2, gold, goldDk)
-    ).apply { cornerRadius = dp(20f); setStroke(dp(2).toInt(), 0xFFFBEEB2.toInt()) }
+    ).apply { cornerRadius = dpf(20f); setStroke(dp(2).toInt(), 0xFFFBEEB2.toInt()) }
 
     /** Metallic gold frame around the editor: a gold gradient rect with the panel colour inset. */
     private fun goldFrameBg(): Drawable {
         val outer = GradientDrawable(
             GradientDrawable.Orientation.TL_BR, intArrayOf(gold2, gold, goldDk, gold2)
-        ).apply { cornerRadius = dp(16f) }
-        val inner = GradientDrawable().apply { setColor(theme.bg2); cornerRadius = dp(12f) }
+        ).apply { cornerRadius = dpf(16f) }
+        val inner = GradientDrawable().apply { setColor(theme.bg2); cornerRadius = dpf(12f) }
         val layer = LayerDrawable(arrayOf(outer, inner))
         val i = dp(3).toInt(); layer.setLayerInset(1, i, i, i, i)
         return layer
@@ -268,9 +268,9 @@ class MainActivity : Activity(), EditorView.Listener {
     /** Active tool "jewel": radial jewel colour with a gold rim. */
     private fun jewelPill(): Drawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(14f)
+        cornerRadius = dpf(14f)
         gradientType = GradientDrawable.RADIAL_GRADIENT
-        gradientRadius = dp(46f)
+        gradientRadius = dpf(46f)
         setGradientCenter(0.5f, 0.28f)
         colors = intArrayOf(theme.jewel1, theme.jewel2)
         setStroke(dp(2).toInt(), gold)
@@ -400,6 +400,7 @@ class MainActivity : Activity(), EditorView.Listener {
     // ================= small helpers =================
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
+    private fun dpf(v: Float) = v * resources.displayMetrics.density
 
     private fun toast(res: Int) = Toast.makeText(this, res, Toast.LENGTH_SHORT).show()
 
