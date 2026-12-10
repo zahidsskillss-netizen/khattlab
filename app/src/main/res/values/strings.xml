@@ -136,6 +136,13 @@
     <string name="cv_custom">Custom</string>
     <string name="cv_width">Width</string>
     <string name="cv_height">Height</string>
+    <string name="t_theme">Theme</string>
+    <string name="th_emerald">Royal Emerald</string>
+    <string name="th_sapphire">Royal Sapphire</string>
+    <string name="th_maroon">Velvet Maroon</string>
+    <string name="th_amethyst">Royal Amethyst</string>
+    <string name="th_obsidian">Obsidian Gold</string>
+    <string name="th_ivory">Ivory Luxe</string>
     <string name="t_mask">Mask</string>
     <string name="t_blend">Blend</string>
     <string name="mask_enable">Mask</string>

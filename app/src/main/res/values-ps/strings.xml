@@ -136,6 +136,13 @@
     <string name="cv_custom">دلخواه</string>
     <string name="cv_width">سور (پلنوالی)</string>
     <string name="cv_height">لوړوالی</string>
+    <string name="t_theme">رنګ او بڼه</string>
+    <string name="th_emerald">شاهي زمردي</string>
+    <string name="th_sapphire">شاهي نیلي</string>
+    <string name="th_maroon">مخملي سور</string>
+    <string name="th_amethyst">شاهي بنفش</string>
+    <string name="th_obsidian">تورین طلایي</string>
+    <string name="th_ivory">عاجي روښانه</string>
     <string name="t_mask">ماسک</string>
     <string name="t_blend">ګډون</string>
     <string name="mask_enable">ماسک</string>

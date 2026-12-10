@@ -19,6 +19,7 @@ import android.content.res.ColorStateList
 import android.view.MotionEvent
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -113,13 +114,22 @@ class MainActivity : Activity(), EditorView.Listener {
     private var currentId: String? = null
     private var currentName = ""
     private var dirty = false
-    private val gold = 0xFFE8B547.toInt()
-    private val accent = 0xFFE8B547.toInt()      // active tool / accent on the dark glass bars
-    private val textMain = 0xFFF1F2F6.toInt()
-    private val textDim = 0x99FFFFFF.toInt()
-    private val chipBg = 0x1AFFFFFF.toInt()
-    private val line = 0x33FFFFFF
-    private val trackBg = 0x33FFFFFF
+    private var theme: Theme = ThemeManager.THEMES[0]
+    private var gold = 0xFFE8B547.toInt()
+    private var gold2 = 0xFFF6DD8E.toInt()
+    private var goldDk = 0xFF9A6E1C.toInt()
+    private var accent = 0xFFE8B547.toInt()      // active tool / accent
+    private var textMain = 0xFFF1F2F6.toInt()
+    private var textDim = 0x99FFFFFF.toInt()
+    private var chipBg = 0x1AFFFFFF.toInt()
+    private var line = 0x33FFFFFF
+    private var trackBg = 0x33FFFFFF
+
+    private fun loadTheme() {
+        theme = ThemeManager.current(this)
+        gold = theme.gold; gold2 = theme.gold2; goldDk = theme.goldDk; accent = theme.gold
+        textMain = theme.text; textDim = theme.dim; chipBg = theme.chip; line = theme.chip; trackBg = theme.track
+    }
     private lateinit var uiFont: Typeface
     private lateinit var layersBox: LinearLayout
 
@@ -140,6 +150,7 @@ class MainActivity : Activity(), EditorView.Listener {
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(this, OnboardingActivity::class.java), REQ_ONBOARD)
         }
+        loadTheme()
         setContentView(R.layout.activity_main)
 
         fonts = FontManager(this)
@@ -164,16 +175,130 @@ class MainActivity : Activity(), EditorView.Listener {
         btnRedo.setOnClickListener { editor.redo() }
         btnGrid.setOnClickListener {
             editor.showGrid = !editor.showGrid
-            btnGrid.imageTintList = ColorStateList.valueOf(if (editor.showGrid) gold else 0xFFF2F2F5.toInt())
+            btnGrid.imageTintList = ColorStateList.valueOf(if (editor.showGrid) gold else iconIdle())
         }
         findViewById<View>(R.id.btn_layers).setOnClickListener { toggleLayers() }
         findViewById<ImageView>(R.id.btn_zoom).setOnClickListener { toggleZoom(it as ImageView) }
         findViewById<View>(R.id.btn_save).setOnClickListener { saveImage() }
         findViewById<View>(R.id.btn_share).setOnClickListener { shareImage() }
 
+        applyChrome()
         refreshTools()
         onHistoryChanged()
         handleIncoming(intent)
+    }
+
+    // ===================== THEME / JEWEL CHROME =====================
+
+    private fun applyChrome() {
+        // screen background gradient
+        findViewById<View>(R.id.root).background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(theme.bg1, theme.bg2)
+        )
+        window.statusBarColor = theme.bg1
+        window.navigationBarColor = theme.bar
+
+        // top bar: gradient + gold hairline at the bottom
+        findViewById<View>(R.id.top_bar).background = barBg(false)
+        findViewById<TextView>(R.id.title).setTextColor(gold)
+        // top icons
+        for (id in intArrayOf(R.id.btn_layers, R.id.btn_undo, R.id.btn_redo, R.id.btn_zoom, R.id.btn_share)) {
+            findViewById<ImageView>(id).imageTintList = ColorStateList.valueOf(gold)
+        }
+        btnGrid.imageTintList = ColorStateList.valueOf(if (editor.showGrid) gold else iconIdle())
+        // Save button (gold 3D)
+        findViewById<TextView>(R.id.btn_save).apply {
+            background = saveBg(); setTextColor(if (theme.light) 0xFF3C2600.toInt() else 0xFF3C2600.toInt())
+        }
+
+        // gold frame around the canvas stage
+        findViewById<View>(R.id.stage).apply {
+            background = goldFrameBg()
+            val p = dp(4); setPadding(p, p, p, p)
+        }
+
+        // bottom bars
+        (tools.parent as View).background = panelBg()
+        panelHost.background = panelBg()
+        layersBox.setBackgroundColor(theme.panel)
+    }
+
+    /** Vertical gradient bar with a thin gold line (top for bars, bottom for the top bar). */
+    private fun barBg(topLine: Boolean): Drawable {
+        val base = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(lighten(theme.bar, 0.08f), theme.bar)
+        ).apply { cornerRadii = if (topLine) floatArrayOf(dp(22f), dp(22f), dp(22f), dp(22f), 0f, 0f, 0f, 0f) else floatArrayOf(0f,0f,0f,0f,0f,0f,0f,0f) }
+        val hair = GradientDrawable().apply { setColor(goldAlpha(0.35f)) }
+        val layer = LayerDrawable(arrayOf(base, hair))
+        layer.setLayerHeight(1, dp(2).toInt())
+        layer.setLayerGravity(1, if (topLine) android.view.Gravity.TOP else android.view.Gravity.BOTTOM)
+        return layer
+    }
+
+    /** Panel / tool bar surface: rounded top, gradient, gold hairline on top. */
+    private fun panelBg(): Drawable {
+        val r = dp(22f)
+        val base = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(lighten(theme.panel, 0.10f), theme.panel)
+        ).apply { cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+        val hair = GradientDrawable().apply { setColor(goldAlpha(0.40f)); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+        val layer = LayerDrawable(arrayOf(base, hair))
+        layer.setLayerHeight(1, dp(2).toInt()); layer.setLayerGravity(1, android.view.Gravity.TOP)
+        return layer
+    }
+
+    /** Gold 3D pill for the Save button. */
+    private fun saveBg(): Drawable = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(gold2, gold, goldDk)
+    ).apply { cornerRadius = dp(20f); setStroke(dp(2).toInt(), 0xFFFBEEB2.toInt()) }
+
+    /** Metallic gold frame around the editor: a gold gradient rect with the panel colour inset. */
+    private fun goldFrameBg(): Drawable {
+        val outer = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR, intArrayOf(gold2, gold, goldDk, gold2)
+        ).apply { cornerRadius = dp(16f) }
+        val inner = GradientDrawable().apply { setColor(theme.bg2); cornerRadius = dp(12f) }
+        val layer = LayerDrawable(arrayOf(outer, inner))
+        val i = dp(3).toInt(); layer.setLayerInset(1, i, i, i, i)
+        return layer
+    }
+
+    /** Active tool "jewel": radial jewel colour with a gold rim. */
+    private fun jewelPill(): Drawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(14f)
+        gradientType = GradientDrawable.RADIAL_GRADIENT
+        gradientRadius = dp(46f)
+        setGradientCenter(0.5f, 0.28f)
+        colors = intArrayOf(theme.jewel1, theme.jewel2)
+        setStroke(dp(2).toInt(), gold)
+    }
+
+    private fun iconIdle(): Int = if (theme.light) 0xCC3B2F17.toInt() else 0xCCFFFFFF.toInt()
+
+    private fun goldAlpha(a: Float): Int = (gold and 0x00FFFFFF) or ((a * 255).toInt() shl 24)
+
+    private fun lighten(c: Int, f: Float): Int {
+        val r = ((c shr 16 and 0xFF) + (255 - (c shr 16 and 0xFF)) * f).toInt().coerceIn(0, 255)
+        val g = ((c shr 8 and 0xFF) + (255 - (c shr 8 and 0xFF)) * f).toInt().coerceIn(0, 255)
+        val b = ((c and 0xFF) + (255 - (c and 0xFF)) * f).toInt().coerceIn(0, 255)
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
+    private fun pickTheme() {
+        val names = ThemeManager.THEMES.map { getString(it.nameRes) }.toTypedArray()
+        val cur = ThemeManager.THEMES.indexOfFirst { it.key == theme.key }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.t_theme)
+            .setSingleChoiceItems(names, cur) { d, which ->
+                ThemeManager.set(this, ThemeManager.THEMES[which].key)
+                d.dismiss()
+                recreate()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** A photo shared into NawakhtGar from the gallery or another app. */
@@ -327,13 +452,13 @@ class MainActivity : Activity(), EditorView.Listener {
             gravity = Gravity.CENTER
             minimumWidth = dp(76)
             setPadding(dp(6), dp(9), dp(6), dp(8))
-            background = if (active) tabGlass() else ripple()
+            background = if (active) jewelPill() else ripple()
             isClickable = true
             isFocusable = true
         }
         val g = ImageView(this).apply {
             setImageResource(icon)
-            imageTintList = ColorStateList.valueOf(if (active) accent else 0xCCFFFFFF.toInt())
+            imageTintList = ColorStateList.valueOf(if (active) 0xFFFFF8E6.toInt() else iconIdle())
         }
         val l = TextView(this).apply {
             setText(labelRes)
@@ -462,6 +587,7 @@ class MainActivity : Activity(), EditorView.Listener {
                     else { editor.multiMode = true; toast(R.string.multi_on); refreshTools() }
                 },
                 toolButton("language", R.drawable.ic_language, R.string.t_language) { pickLanguage() },
+                toolButton("theme", R.drawable.ic_palette, R.string.t_theme) { pickTheme() },
                 panelTool("projects", R.drawable.ic_folder, R.string.t_projects),
                 panelTool("templates", R.drawable.ic_dashboard_customize, R.string.t_templates),
                 toolButton("add", R.drawable.ic_text_fields, R.string.t_add_text) { promptText(null) },
