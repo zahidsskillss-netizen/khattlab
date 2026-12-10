@@ -114,7 +114,7 @@ class MainActivity : Activity(), EditorView.Listener {
     private var currentId: String? = null
     private var currentName = ""
     private var dirty = false
-    private var theme: Theme = ThemeManager.THEMES[0]
+    private var thm: Theme = ThemeManager.THEMES[0]
     private var gold = 0xFFE8B547.toInt()
     private var gold2 = 0xFFF6DD8E.toInt()
     private var goldDk = 0xFF9A6E1C.toInt()
@@ -126,9 +126,9 @@ class MainActivity : Activity(), EditorView.Listener {
     private var trackBg = 0x33FFFFFF
 
     private fun loadTheme() {
-        theme = ThemeManager.current(this)
-        gold = theme.gold; gold2 = theme.gold2; goldDk = theme.goldDk; accent = theme.gold
-        textMain = theme.text; textDim = theme.dim; chipBg = theme.chip; line = theme.chip; trackBg = theme.track
+        thm = ThemeManager.current(this)
+        gold = thm.gold; gold2 = thm.gold2; goldDk = thm.goldDk; accent = thm.gold
+        textMain = thm.text; textDim = thm.dim; chipBg = thm.chip; line = thm.chip; trackBg = thm.track
     }
     private lateinit var uiFont: Typeface
     private lateinit var layersBox: LinearLayout
@@ -193,10 +193,10 @@ class MainActivity : Activity(), EditorView.Listener {
     private fun applyChrome() {
         // screen background gradient
         findViewById<View>(R.id.root).background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(theme.bg1, theme.bg2)
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(thm.bg1, thm.bg2)
         )
-        window.statusBarColor = theme.bg1
-        window.navigationBarColor = theme.bar
+        window.statusBarColor = thm.bg1
+        window.navigationBarColor = thm.bar
 
         // top bar: gradient + gold hairline at the bottom
         findViewById<View>(R.id.top_bar).background = barBg(false)
@@ -208,7 +208,7 @@ class MainActivity : Activity(), EditorView.Listener {
         btnGrid.imageTintList = ColorStateList.valueOf(if (editor.showGrid) gold else iconIdle())
         // Save button (gold 3D)
         findViewById<TextView>(R.id.btn_save).apply {
-            background = saveBg(); setTextColor(if (theme.light) 0xFF3C2600.toInt() else 0xFF3C2600.toInt())
+            background = saveBg(); setTextColor(if (thm.light) 0xFF3C2600.toInt() else 0xFF3C2600.toInt())
         }
 
         // gold frame around the canvas stage
@@ -220,14 +220,14 @@ class MainActivity : Activity(), EditorView.Listener {
         // bottom bars
         (tools.parent as View).background = panelBg()
         panelHost.background = panelBg()
-        layersBox.setBackgroundColor(theme.panel)
+        layersBox.setBackgroundColor(thm.panel)
     }
 
     /** Vertical gradient bar with a thin gold line (top for bars, bottom for the top bar). */
     private fun barBg(topLine: Boolean): Drawable {
         val base = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(lighten(theme.bar, 0.08f), theme.bar)
+            intArrayOf(lighten(thm.bar, 0.08f), thm.bar)
         ).apply { cornerRadii = if (topLine) floatArrayOf(dpf(22f), dpf(22f), dpf(22f), dpf(22f), 0f, 0f, 0f, 0f) else floatArrayOf(0f,0f,0f,0f,0f,0f,0f,0f) }
         val hair = GradientDrawable().apply { setColor(goldAlpha(0.35f)) }
         val layer = LayerDrawable(arrayOf(base, hair))
@@ -241,7 +241,7 @@ class MainActivity : Activity(), EditorView.Listener {
         val r = dpf(22f)
         val base = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(lighten(theme.panel, 0.10f), theme.panel)
+            intArrayOf(lighten(thm.panel, 0.10f), thm.panel)
         ).apply { cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
         val hair = GradientDrawable().apply { setColor(goldAlpha(0.40f)); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
         val layer = LayerDrawable(arrayOf(base, hair))
@@ -259,7 +259,7 @@ class MainActivity : Activity(), EditorView.Listener {
         val outer = GradientDrawable(
             GradientDrawable.Orientation.TL_BR, intArrayOf(gold2, gold, goldDk, gold2)
         ).apply { cornerRadius = dpf(16f) }
-        val inner = GradientDrawable().apply { setColor(theme.bg2); cornerRadius = dpf(12f) }
+        val inner = GradientDrawable().apply { setColor(thm.bg2); cornerRadius = dpf(12f) }
         val layer = LayerDrawable(arrayOf(outer, inner))
         val i = dp(3).toInt(); layer.setLayerInset(1, i, i, i, i)
         return layer
@@ -272,11 +272,11 @@ class MainActivity : Activity(), EditorView.Listener {
         gradientType = GradientDrawable.RADIAL_GRADIENT
         gradientRadius = dpf(46f)
         setGradientCenter(0.5f, 0.28f)
-        colors = intArrayOf(theme.jewel1, theme.jewel2)
+        colors = intArrayOf(thm.jewel1, thm.jewel2)
         setStroke(dp(2).toInt(), gold)
     }
 
-    private fun iconIdle(): Int = if (theme.light) 0xCC3B2F17.toInt() else 0xCCFFFFFF.toInt()
+    private fun iconIdle(): Int = if (thm.light) 0xCC3B2F17.toInt() else 0xCCFFFFFF.toInt()
 
     private fun goldAlpha(a: Float): Int = (gold and 0x00FFFFFF) or ((a * 255).toInt() shl 24)
 
@@ -289,7 +289,7 @@ class MainActivity : Activity(), EditorView.Listener {
 
     private fun pickTheme() {
         val names = ThemeManager.THEMES.map { getString(it.nameRes) }.toTypedArray()
-        val cur = ThemeManager.THEMES.indexOfFirst { it.key == theme.key }
+        val cur = ThemeManager.THEMES.indexOfFirst { it.key == thm.key }
         AlertDialog.Builder(this)
             .setTitle(R.string.t_theme)
             .setSingleChoiceItems(names, cur) { d, which ->
@@ -406,7 +406,7 @@ class MainActivity : Activity(), EditorView.Listener {
 
     private fun ripple(): Drawable? {
         val tv = TypedValue()
-        theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
         return if (tv.resourceId != 0) getDrawable(tv.resourceId) else null
     }
 
