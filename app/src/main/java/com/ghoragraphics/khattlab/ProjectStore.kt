@@ -286,7 +286,7 @@ class ProjectStore(ctx: Context) {
 
     companion object {
         /** Turns project JSON into a page and its layers. [pic] gives the picture for a file name (or null). */
-        fun parse(j: JSONObject, pic: (String?) -> Bitmap?): Loaded {
+        fun parse(j: JSONObject, lang: String? = null, pic: (String?) -> Bitmap?): Loaded {
             val w = j.optInt("width", 1080)
             val h = j.optInt("height", 1080)
             val baseColor = j.optInt("color", Color.WHITE)
@@ -296,6 +296,16 @@ class ProjectStore(ctx: Context) {
             val arr = j.optJSONArray("layers") ?: JSONArray()
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
+                // templates can carry text in several languages; pick the app's language
+                if (o.optString("type") == "text" && o.has("i18n")) {
+                    val m = o.optJSONObject("i18n")
+                    if (m != null) {
+                        val v = (lang?.let { m.optString(it, "") } ?: "")
+                            .ifEmpty { m.optString("en", "") }
+                            .ifEmpty { o.optString("text", "") }
+                        if (v.isNotEmpty()) o.put("text", v)
+                    }
+                }
                 when (o.optString("type")) {
                     "text" -> layers.add(TextLayer.fromJson(o, pic(o.optString("textureFile", ""))))
                     "image" -> pic(o.optString("file"))?.let { layers.add(ImageLayer.fromJson(o, it)) }

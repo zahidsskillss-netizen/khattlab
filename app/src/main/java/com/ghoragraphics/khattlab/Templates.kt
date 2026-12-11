@@ -39,7 +39,7 @@ class Templates(private val ctx: Context, private val fonts: FontManager) {
 
     /** The page and its layers, ready to put in the editor. */
     fun load(item: Item): ProjectStore.Loaded? = try {
-        ProjectStore.parse(json(item.file)) { null }
+        ProjectStore.parse(json(item.file), LocaleManager.lang(ctx)) { null }
     } catch (e: Exception) {
         null
     }
@@ -48,7 +48,7 @@ class Templates(private val ctx: Context, private val fonts: FontManager) {
 
     /** Draws any design JSON small (longest side = [side]). Slow: call it off the main thread. */
     fun render(j: JSONObject, side: Int): Bitmap? = try {
-        val p = ProjectStore.parse(j) { null }
+        val p = ProjectStore.parse(j, LocaleManager.lang(ctx)) { null }
         val k = side / max(p.doc.width, p.doc.height).toFloat()
         val b = Bitmap.createBitmap(
             (p.doc.width * k).roundToInt().coerceAtLeast(1),
