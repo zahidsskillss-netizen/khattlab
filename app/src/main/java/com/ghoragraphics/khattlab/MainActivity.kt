@@ -330,6 +330,14 @@ class MainActivity : Activity(), EditorView.Listener {
         finish()
     }
 
+    private val autosaveHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val autosaveRunnable = object : Runnable {
+        override fun run() {
+            if (dirty && !editor.isBlank()) saveProject(true)
+            autosaveHandler.postDelayed(this, 25_000L)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         // the app may stay open across the last day
@@ -337,10 +345,14 @@ class MainActivity : Activity(), EditorView.Listener {
             if (dirty && !editor.isBlank()) saveProject(true)
             showExpired()
         }
+        // continuous auto-save so work is never lost, even on a crash
+        autosaveHandler.removeCallbacks(autosaveRunnable)
+        autosaveHandler.postDelayed(autosaveRunnable, 25_000L)
     }
 
     override fun onPause() {
         super.onPause()
+        autosaveHandler.removeCallbacks(autosaveRunnable)
         if (trialOver) return
         // never lose work: whatever is on the page is kept as a project
         if (dirty && !editor.isBlank()) saveProject(true)
@@ -388,6 +400,14 @@ class MainActivity : Activity(), EditorView.Listener {
 
     override fun onEditRequest(layer: Layer) {
         if (layer is TextLayer) promptText(layer)
+    }
+
+    override fun onCanvasTap() {
+        // tapping the empty canvas closes an open drawer or panel
+        when {
+            layersBox.visibility == View.VISIBLE -> hideLayers()
+            activeTool != null -> closePanel()
+        }
     }
 
     override fun onHistoryChanged() {
@@ -1482,7 +1502,15 @@ class MainActivity : Activity(), EditorView.Listener {
         { it.color = 0xFFE8B547.toInt(); it.emboss = 70f },
         { it.color = Color.WHITE; it.floorLength = 55f; it.floorSkew = 45f; it.floorBlur = it.textSize * 0.05f },
         { it.color = Color.WHITE; it.innerRadius = it.textSize * 0.06f; it.innerDy = it.textSize * 0.05f; it.strokeWidth = it.textSize * 0.04f; it.strokeColor = 0xFF1B5E20.toInt() },
-        { it.fillMode = 1; it.gradColor1 = 0xFF00E5FF.toInt(); it.gradColor2 = 0xFF673AB7.toInt(); it.gradAngle = 0f; it.strokeWidth = it.textSize * 0.05f; it.strokeColor = Color.WHITE }
+        { it.fillMode = 1; it.gradColor1 = 0xFF00E5FF.toInt(); it.gradColor2 = 0xFF673AB7.toInt(); it.gradAngle = 0f; it.strokeWidth = it.textSize * 0.05f; it.strokeColor = Color.WHITE },
+        // fire
+        { it.fillMode = 1; it.gradColor1 = 0xFFFFE259.toInt(); it.gradColor2 = 0xFFE62E00.toInt(); it.gradAngle = 90f; it.strokeWidth = it.textSize * 0.05f; it.strokeColor = 0xFF3A0A00.toInt() },
+        // chrome / silver
+        { it.fillMode = 1; it.gradColor1 = 0xFFFFFFFF.toInt(); it.gradColor2 = 0xFF9AA7B4.toInt(); it.gradAngle = 90f; it.strokeWidth = it.textSize * 0.04f; it.strokeColor = 0xFF1A2A3A.toInt() },
+        // pink neon
+        { it.color = Color.WHITE; it.shadowColor = 0xFFFF2D95.toInt(); it.shadowRadius = it.textSize * 0.4f; it.strokeWidth = it.textSize * 0.03f; it.strokeColor = 0xFFFF2D95.toInt() },
+        // royal gold 3D
+        { it.color = 0xFFF6DD8E.toInt(); it.depth = it.textSize * 0.2f; it.depthMode = 0; it.depthColor = 0xFF8A5A0A.toInt(); it.depthAngle = 60f; it.strokeWidth = it.textSize * 0.03f; it.strokeColor = 0xFF5A3A00.toInt() }
     )
 
     private fun stylePreview(apply: (TextLayer) -> Unit): Bitmap {

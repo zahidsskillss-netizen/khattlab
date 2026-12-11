@@ -39,6 +39,8 @@ class EditorView @JvmOverloads constructor(
         fun onEditRequest(layer: Layer)
         fun onHistoryChanged()
         fun onDrawChanged() {}
+        /** A tap on an empty part of the canvas (used to dismiss open panels/drawers). */
+        fun onCanvasTap() {}
     }
 
     var drawing: DrawSession? = null
@@ -96,6 +98,15 @@ class EditorView @JvmOverloads constructor(
     private var fit = 1f
     private var offX = 0f
     private var offY = 0f
+
+    // snap / alignment guides while dragging a layer
+    var snapOn = true
+    private var snapGX = Float.NaN   // doc X of the active vertical guide
+    private var snapGY = Float.NaN   // doc Y of the active horizontal guide
+    private val snapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFE8B547.toInt(); style = Paint.Style.STROKE; strokeWidth = 1.6f * density
+        pathEffect = android.graphics.DashPathEffect(floatArrayOf(10f * density, 7f * density), 0f)
+    }
 
     // user zoom / pan of the whole canvas (viewScale = 1 is fit-to-screen).
     // The displayed transform is: screen = (baseOff + doc*baseFit) * viewScale + pan
@@ -782,6 +793,11 @@ class EditorView @JvmOverloads constructor(
                 canvas.drawLine(l, gy, r, gy, gridPaint)
             }
         }
+        // live snap guides
+        if (mode == 1 && moved) {
+            if (!snapGX.isNaN()) { val x = offX + snapGX * fit; canvas.drawLine(x, t, x, b, snapPaint) }
+            if (!snapGY.isNaN()) { val y = offY + snapGY * fit; canvas.drawLine(l, y, r, y, snapPaint) }
+        }
 
         drawing?.let { d ->
             // points and handles of the bezier pen
@@ -1345,6 +1361,7 @@ class EditorView @JvmOverloads constructor(
                 }
 
                 val hit = hitTest(dx, dy)
+                downOnEmpty = hit == null
                 if (hit != null && hit !== selected) select(hit)
                 if (hit == null && selected?.locked == true) select(null)
                 if (selected != null && selected?.locked != true) {
@@ -1380,6 +1397,7 @@ class EditorView @JvmOverloads constructor(
                         s.y += dy - lastY
                         lastX = dx
                         lastY = dy
+                        applySnap(s)
                         invalidate()
                     }
                     2 -> if (e.pointerCount >= 2) {
@@ -1419,8 +1437,9 @@ class EditorView @JvmOverloads constructor(
                 }
             }
             MotionEvent.ACTION_UP -> {
-                // a tap (no drag) on an empty spot unselects
-                if (mode == 1 && !moved && downOnEmpty) select(null)
+                // a tap (no drag) on an empty spot unselects and dismisses open panels
+                if (!moved && downOnEmpty) { select(null); listener?.onCanvasTap() }
+                snapGX = Float.NaN; snapGY = Float.NaN
                 if (mode == 5) {
                     warpCorner = -1
                     invalidate()
@@ -1428,9 +1447,40 @@ class EditorView @JvmOverloads constructor(
                 }
                 mode = 0
             }
-            MotionEvent.ACTION_CANCEL -> { mode = 0; warpCorner = -1; invalidate() }
+            MotionEvent.ACTION_CANCEL -> { mode = 0; warpCorner = -1; snapGX = Float.NaN; snapGY = Float.NaN; invalidate() }
         }
         return true
+    }
+
+    /** Snaps the dragged layer's edges/centre to the canvas and to other layers; sets guide lines. */
+    private fun applySnap(s: Layer) {
+        snapGX = Float.NaN; snapGY = Float.NaN
+        if (!snapOn) return
+        val tol = 8f / fit            // ~8 view px
+        val b = s.pageBounds(fonts)
+        val xTargets = ArrayList<Float>(16)
+        val yTargets = ArrayList<Float>(16)
+        xTargets.add(0f); xTargets.add(doc.width / 2f); xTargets.add(doc.width.toFloat())
+        yTargets.add(0f); yTargets.add(doc.height / 2f); yTargets.add(doc.height.toFloat())
+        for (l in layers) {
+            if (l === s || l.hidden) continue
+            val lb = l.pageBounds(fonts)
+            xTargets.add(lb.left); xTargets.add(lb.centerX()); xTargets.add(lb.right)
+            yTargets.add(lb.top); yTargets.add(lb.centerY()); yTargets.add(lb.bottom)
+        }
+        val ax = floatArrayOf(b.left, b.centerX(), b.right)
+        val ay = floatArrayOf(b.top, b.centerY(), b.bottom)
+        var bestX = tol; var dx = 0f
+        for (a in ax) for (tx in xTargets) {
+            val d = tx - a; val ad = if (d < 0) -d else d
+            if (ad < bestX) { bestX = ad; dx = d; snapGX = tx }
+        }
+        var bestY = tol; var dy = 0f
+        for (a in ay) for (ty in yTargets) {
+            val d = ty - a; val ad = if (d < 0) -d else d
+            if (ad < bestY) { bestY = ad; dy = d; snapGY = ty }
+        }
+        s.x += dx; s.y += dy
     }
 
     @Suppress("unused")
