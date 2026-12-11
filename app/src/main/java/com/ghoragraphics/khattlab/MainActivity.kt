@@ -87,10 +87,25 @@ class MainActivity : Activity(), EditorView.Listener {
         private val PATH_PANELS = COMMON_PANELS + setOf("pcolor", "pwidth")
 
         private val STICKERS = (
-            "😀 😂 🤣 😍 🥰 😎 🤩 😇 🤔 😢 😭 😡 👍 👎 👏 🙏 💪 🤝 ✌️ 👌 " +
-            "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💯 ✨ ⭐ 🌟 🔥 ⚡ 🌙 ☀️ 🌈 ☁️ ❄️ " +
-            "🌹 🌸 🌺 🌻 🌷 🍀 🌴 🌍 🕌 🕋 📿 🤲 🎉 🎁 🎂 🎈 🏆 🥇 🎵 📷 " +
-            "📌 📍 ✅ ❌ ⚠️ ➡️ ⬅️ ⬆️ ⬇️ 🔴 🟢 🔵 🟡 ⚪ ⚫ 🇦🇫 📢 💡 📞 ✉️"
+            // faces & gestures
+            "😀 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 😇 🥳 🤔 😅 😏 😴 😢 😭 😡 🤯 🥺 😤 " +
+            "👍 👎 👏 🙏 💪 🤝 ✌️ 👌 🤲 🫶 👋 🤌 ☝️ 🙌 🫡 " +
+            // hearts & sparkle
+            "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💖 💗 💓 💞 💕 💔 ❣️ 💯 ✨ ⭐ 🌟 💫 ⚡ 🔥 " +
+            // nature & weather
+            "🌙 ☀️ 🌈 ☁️ ❄️ 💧 🌊 🌵 🌴 🌳 🍁 🍂 🌼 🌻 🌹 🌸 🌺 🌷 🌱 🍀 🌿 🌍 " +
+            // religion & events
+            "🕌 🕋 📿 ☪️ 🤍 🎉 🎊 🎁 🎂 🎈 🎀 🏆 🥇 🥈 🥉 👑 💎 🎓 💐 🕯️ " +
+            // food
+            "🍎 🍊 🍋 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥝 🍅 🌽 🥕 🍔 🍟 🍕 🌭 🥙 🧁 🍰 🍩 🍪 ☕ 🍵 🥤 " +
+            // animals
+            "🐱 🐶 🦁 🐯 🐴 🦅 🕊️ 🦋 🐝 🐞 🐟 🐬 🦉 🐪 🐐 🦌 " +
+            // objects & tech
+            "📷 🎥 🎵 🎶 🎤 🎧 📱 💻 ⌚ 💡 🔔 📣 📢 📌 📍 ✉️ 📞 🔑 🛡️ ⚙️ 🧭 ⏰ 🎯 🚀 ✈️ 🏠 ⚽ 🏏 " +
+            // marks & arrows
+            "✅ ☑️ ❌ ❗ ❓ ⚠️ ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ 🔺 🔻 ⭕ 〽️ ➕ ➖ ✖️ " +
+            // dots & flags
+            "🔴 🟠 🟡 🟢 🔵 🟣 ⚪ ⚫ 🟤 🔆 💠 🔶 🔷 🏁 🚩 🇦🇫"
         ).split(" ").filter { it.isNotBlank() }
 
     }
@@ -671,7 +686,11 @@ class MainActivity : Activity(), EditorView.Listener {
 
         when (key) {
             // ---------- page ----------
-            "bgcolor" -> box.addView(swatchRow(editor.doc.color, false) { editor.setDocColor(it) })
+            "bgcolor" -> {
+                box.addView(swatchRow(editor.doc.color, false) { editor.setDocColor(it) })
+                box.addView(label(R.string.bg_gradients))
+                box.addView(gradientRow())
+            }
 
             "canvas" -> {
                 // aspect ratios, like Alight Motion
@@ -1537,6 +1556,37 @@ class MainActivity : Activity(), EditorView.Listener {
             if (onLongClick != null) setOnLongClickListener { onLongClick(); true }
         }
         return iv
+    }
+
+    /** A scroll row of preset two-colour gradient page backgrounds. */
+    private fun gradientRow(): View {
+        val presets = listOf(
+            Triple(0xFFFF512F.toInt(), 0xFFF9D423.toInt(), 45),  // sunset
+            Triple(0xFF2193B0.toInt(), 0xFF6DD5ED.toInt(), 45),  // ocean
+            Triple(0xFF7F00FF.toInt(), 0xFFE100FF.toInt(), 45),  // violet
+            Triple(0xFF0F3326.toInt(), 0xFF1C6A4A.toInt(), 90),  // emerald
+            Triple(0xFF141E30.toInt(), 0xFF243B55.toInt(), 90),  // royal night
+            Triple(0xFFF12711.toInt(), 0xFFF5AF19.toInt(), 90),  // fire
+            Triple(0xFF11998E.toInt(), 0xFF38EF7D.toInt(), 45),  // mint
+            Triple(0xFF642B73.toInt(), 0xFFC6426E.toInt(), 45),  // rose
+            Triple(0xFFB8860B.toInt(), 0xFFFFF3B0.toInt(), 90),  // gold
+            Triple(0xFF2980B9.toInt(), 0xFF6DD5FA.toInt(), 90),  // sky
+            Triple(0xFF360033.toInt(), 0xFF0B8793.toInt(), 45),  // deep
+            Triple(0xFFED4264.toInt(), 0xFFFFEDBC.toInt(), 45)   // peach
+        )
+        val (scroll, row) = horizontalRow()
+        for ((c1, c2, ang) in presets) {
+            val tile = View(this).apply {
+                background = GradientDrawable(
+                    if (ang >= 90) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(c1, c2)
+                ).apply { cornerRadius = dpf(14f); setStroke(dp(1), line) }
+                setOnClickListener { editor.setDocGradient(c1, c2, ang); dirty = true }
+            }
+            val lp = LinearLayout.LayoutParams(dp(64), dp(64)); lp.setMargins(dp(5), dp(2), dp(5), dp(2))
+            row.addView(tile, lp)
+        }
+        return scroll
     }
 
     private fun stylesRow(): View {

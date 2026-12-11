@@ -24,7 +24,12 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** The page: a photo or a solid color, plus its size in pixels. */
-class DocBackground(val bitmap: Bitmap?, val color: Int, val width: Int, val height: Int)
+class DocBackground(
+    val bitmap: Bitmap?, val color: Int, val width: Int, val height: Int,
+    val color2: Int = color, val gradAngle: Int = 0
+) {
+    val hasGradient: Boolean get() = bitmap == null && color2 != color
+}
 
 /** A saved state for undo / redo. */
 class Snapshot(val layers: List<Layer>, val bg: DocBackground, val selectedIndex: Int)
@@ -206,6 +211,7 @@ class EditorView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val gold = 0xFFE8B547.toInt()
     private val bmpPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val bgGradPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1f
@@ -467,10 +473,17 @@ class EditorView @JvmOverloads constructor(
         invalidate()
     }
 
+    /** A two-colour gradient page background (angle in degrees, 0 = left→right). */
+    fun setDocGradient(c1: Int, c2: Int, angle: Int) {
+        commit()
+        doc = DocBackground(null, c1, doc.width, doc.height, c2, angle)
+        invalidate()
+    }
+
     fun setDocSize(w: Int, h: Int) {
         commit()
         val old = doc
-        doc = DocBackground(null, old.color, w, h)
+        doc = DocBackground(null, old.color, w, h, old.color2, old.gradAngle)
         relayout(old)
     }
 
@@ -747,6 +760,17 @@ class EditorView @JvmOverloads constructor(
         if (bmp != null && !bmp.isRecycled) {
             docRect.set(0f, 0f, doc.width.toFloat(), doc.height.toFloat())
             canvas.drawBitmap(bmp, null, docRect, bmpPaint)
+        } else if (doc.hasGradient) {
+            val w = doc.width.toFloat(); val h = doc.height.toFloat()
+            val rad = Math.toRadians(doc.gradAngle.toDouble())
+            val dx = Math.cos(rad).toFloat(); val dy = Math.sin(rad).toFloat()
+            val cx = w / 2f; val cy = h / 2f
+            val half = (Math.abs(dx) * w + Math.abs(dy) * h) / 2f
+            bgGradPaint.shader = android.graphics.LinearGradient(
+                cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half,
+                doc.color, doc.color2, android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(0f, 0f, w, h, bgGradPaint)
         } else {
             canvas.drawColor(doc.color)
         }

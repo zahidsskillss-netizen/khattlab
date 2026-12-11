@@ -79,6 +79,7 @@ class ProjectStore(ctx: Context) {
         j.put("width", doc.width)
         j.put("height", doc.height)
         j.put("color", doc.color)
+        if (doc.color2 != doc.color) { j.put("color2", doc.color2); j.put("gradAngle", doc.gradAngle) }
         val bg = doc.bitmap
         if (bg != null && !bg.isRecycled) j.put("photo", fileFor(bg, !bg.hasAlpha()))
 
@@ -288,7 +289,9 @@ class ProjectStore(ctx: Context) {
         fun parse(j: JSONObject, pic: (String?) -> Bitmap?): Loaded {
             val w = j.optInt("width", 1080)
             val h = j.optInt("height", 1080)
-            val doc = DocBackground(pic(j.optString("photo", "")), j.optInt("color", Color.WHITE), w, h)
+            val baseColor = j.optInt("color", Color.WHITE)
+            val doc = DocBackground(pic(j.optString("photo", "")), baseColor, w, h,
+                j.optInt("color2", baseColor), j.optInt("gradAngle", 0))
             val layers = mutableListOf<Layer>()
             val arr = j.optJSONArray("layers") ?: JSONArray()
             for (i in 0 until arr.length()) {

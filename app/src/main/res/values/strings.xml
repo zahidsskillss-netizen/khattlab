@@ -137,6 +137,7 @@
     <string name="cv_width">Width</string>
     <string name="cv_height">Height</string>
     <string name="t_theme">Theme</string>
+    <string name="bg_gradients">Gradient backgrounds</string>
     <string name="th_emerald">Royal Emerald</string>
     <string name="th_sapphire">Royal Sapphire</string>
     <string name="th_maroon">Velvet Maroon</string>
