@@ -286,7 +286,29 @@ class ProjectStore(ctx: Context) {
 
     companion object {
         /** Turns project JSON into a page and its layers. [pic] gives the picture for a file name (or null). */
-        fun parse(j: JSONObject, lang: String? = null, pic: (String?) -> Bitmap?): Loaded {
+        /** Replace brand/name placeholders in template text with the user's own details. */
+        private fun fillBrand(text: String, userName: String?, brandName: String?): String {
+            var t = text
+            if (!brandName.isNullOrBlank()) {
+                for (p in arrayOf("{brand}", "YOUR BRAND", "Official Channel Name", "BRAND NAME"))
+                    t = t.replace(p, brandName, ignoreCase = true)
+                // bare "BRAND" only when it stands alone, to avoid hitting other words
+                if (t.trim().equals("BRAND", true)) t = brandName
+            }
+            if (!userName.isNullOrBlank()) {
+                for (p in arrayOf("{name}", "YOUR NAME"))
+                    t = t.replace(p, userName, ignoreCase = true)
+            }
+            return t
+        }
+
+        fun parse(
+            j: JSONObject,
+            lang: String? = null,
+            userName: String? = null,
+            brandName: String? = null,
+            pic: (String?) -> Bitmap?
+        ): Loaded {
             val w = j.optInt("width", 1080)
             val h = j.optInt("height", 1080)
             val baseColor = j.optInt("color", Color.WHITE)
@@ -296,14 +318,37 @@ class ProjectStore(ctx: Context) {
             val arr = j.optJSONArray("layers") ?: JSONArray()
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
-                // templates can carry text in several languages; pick the app's language
-                if (o.optString("type") == "text" && o.has("i18n")) {
-                    val m = o.optJSONObject("i18n")
-                    if (m != null) {
-                        val v = (lang?.let { m.optString(it, "") } ?: "")
-                            .ifEmpty { m.optString("en", "") }
-                            .ifEmpty { o.optString("text", "") }
-                        if (v.isNotEmpty()) o.put("text", v)
+                if (o.optString("type") == "text") {
+                    // templates can carry text in several languages; pick the app's language
+                    if (o.has("i18n")) {
+                        val m = o.optJSONObject("i18n")
+                        if (m != null) {
+                            val v = (lang?.let { m.optString(it, "") } ?: "")
+                                .ifEmpty { m.optString("en", "") }
+                                .ifEmpty { o.optString("text", "") }
+                            if (v.isNotEmpty()) o.put("text", v)
+                        }
+                    }
+                    // auto-fill the user's name / brand into placeholder text
+                    val filled = fillBrand(o.optString("text", ""), userName, brandName)
+                    if (filled != o.optString("text", "")) o.put("text", filled)
+
+                    // a "LOGO" placeholder becomes the user's real logo image, if they added one
+                    val up = filled.trim().uppercase()
+                    if (up == "LOGO" || up == "YOUR LOGO" || up == "{LOGO}") {
+                        val logo = pic("{logo}")
+                        if (logo != null && logo.height > 0) {
+                            val x = o.optDouble("x", 0.0).toFloat()
+                            val y = o.optDouble("y", 0.0).toFloat()
+                            val ts = o.optDouble("textSize", 90.0).toFloat()
+                            val sc = o.optDouble("scale", 1.0).toFloat()
+                            val il = ImageLayer(logo, x, y)
+                            il.rotation = o.optDouble("rotation", 0.0).toFloat()
+                            il.opacity = o.optInt("opacity", 255)
+                            il.scale = (ts * sc * 2.6f) / logo.height
+                            layers.add(il)
+                            continue
+                        }
                     }
                 }
                 when (o.optString("type")) {

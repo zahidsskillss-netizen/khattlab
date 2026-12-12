@@ -490,4 +490,10 @@
     <string name="img_source">عکسونه د Openverse څخه (وړیا / کریېټیو کامنز)</string>
     <string name="src_gallery">له ګالرۍ څخه</string>
     <string name="src_internet">په انټرنیټ کې لټون</string>
+    <string name="ob_your_details">ستاسو معلومات (پخپله په ټمپلیټونو کې اضافه کیږي)</string>
+    <string name="ob_your_name">ستاسو نوم</string>
+    <string name="ob_brand_name">د برانډ نوم</string>
+    <string name="ob_brand_logo">د برانډ لوګو</string>
+    <string name="ob_logo_hint">هلته ښکاري چیرته چې ټمپلیټ د لوګو ځای لري</string>
+    <string name="ob_add_logo">لوګو اضافه کړه</string>
 </resources>

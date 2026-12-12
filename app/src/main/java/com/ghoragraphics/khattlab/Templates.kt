@@ -41,12 +41,13 @@ class Templates(private val ctx: Context, private val fonts: FontManager) {
     /** Loads a bundled image shipped inside assets/templates (for ready 3D elements, mockups…). */
     private fun assetPic(name: String?): Bitmap? {
         if (name.isNullOrBlank()) return null
+        if (name == "{logo}") return Brand.logo(ctx)          // the user's own brand logo
         return try { ctx.assets.open("templates/$name").use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
     }
 
     /** The page and its layers, ready to put in the editor. */
     fun load(item: Item): ProjectStore.Loaded? = try {
-        ProjectStore.parse(json(item.file), LocaleManager.lang(ctx)) { assetPic(it) }
+        ProjectStore.parse(json(item.file), LocaleManager.lang(ctx), Brand.name(ctx), Brand.brand(ctx)) { assetPic(it) }
     } catch (e: Exception) {
         null
     }
@@ -55,7 +56,7 @@ class Templates(private val ctx: Context, private val fonts: FontManager) {
 
     /** Draws any design JSON small (longest side = [side]). Slow: call it off the main thread. */
     fun render(j: JSONObject, side: Int): Bitmap? = try {
-        val p = ProjectStore.parse(j, LocaleManager.lang(ctx)) { assetPic(it) }
+        val p = ProjectStore.parse(j, LocaleManager.lang(ctx), Brand.name(ctx), Brand.brand(ctx)) { assetPic(it) }
         val k = side / max(p.doc.width, p.doc.height).toFloat()
         val b = Bitmap.createBitmap(
             (p.doc.width * k).roundToInt().coerceAtLeast(1),

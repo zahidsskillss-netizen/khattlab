@@ -686,6 +686,10 @@ class MainActivity : Activity(), EditorView.Listener {
                 panelTool("canvas", R.drawable.ic_aspect_ratio, R.string.t_canvas),
                 toolButton("import", R.drawable.ic_font_download, R.string.t_import_font) { importFont() },
                 toolButton("new", R.drawable.ic_note_add, R.string.t_new) { confirmNew() },
+                toolButton("brand", R.drawable.ic_edit, R.string.ob_your_details) {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(Intent(this, OnboardingActivity::class.java), REQ_ONBOARD)
+                },
                 toolButton("about", R.drawable.ic_info, R.string.t_about) { showAbout() }
             )
         }

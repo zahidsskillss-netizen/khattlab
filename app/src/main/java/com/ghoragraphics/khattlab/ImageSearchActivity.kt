@@ -45,7 +45,7 @@ class ImageSearchActivity : Activity() {
 
     private data class Hit(val thumb: String, val full: String)
 
-    private val io = Executors.newFixedThreadPool(4)
+    private val io = Executors.newFixedThreadPool(6)
     private val hits = ArrayList<Hit>()
     private val cache = HashMap<String, Bitmap>()
     private lateinit var grid: GridView
@@ -185,9 +185,9 @@ class ImageSearchActivity : Activity() {
             try {
                 val url = URL(
                     "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
-                        "&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch=" +
+                        "&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch=" +
                         URLEncoder.encode(q, "UTF-8") +
-                        "&prop=imageinfo&iiprop=url|mime&iiurlwidth=600"
+                        "&prop=imageinfo&iiprop=url|mime&iiurlwidth=320"
                 )
                 val c = url.openConnection() as HttpURLConnection
                 c.connectTimeout = 15000; c.readTimeout = 20000
@@ -210,7 +210,7 @@ class ImageSearchActivity : Activity() {
                             val thumb = info.optString("thumburl").ifEmpty { info.optString("url") }
                             if (thumb.isEmpty()) continue
                             // a larger version for the final pick (swap the thumbnail width)
-                            val full = if (thumb.contains("/600px-")) thumb.replace("/600px-", "/1400px-")
+                            val full = if (thumb.contains("/320px-")) thumb.replace("/320px-", "/1200px-")
                                        else info.optString("url").ifEmpty { thumb }
                             found.add(Hit(thumb, full))
                         }
@@ -263,7 +263,7 @@ class ImageSearchActivity : Activity() {
     private fun loadThumb(u: String) {
         if (cache.containsKey(u)) return
         io.execute {
-            val b = fetchBitmap(u, 500)
+            val b = fetchBitmap(u, 320)
             if (b != null) runOnUiThread {
                 cache[u] = b
                 adapter.notifyDataSetChanged()
@@ -295,7 +295,7 @@ class ImageSearchActivity : Activity() {
         spinner.visibility = View.VISIBLE
         io.execute {
             // prefer the full image; fall back to the thumbnail if it fails
-            val b = fetchBitmap(h.full, 1600) ?: fetchBitmap(h.thumb, 1200)
+            val b = fetchBitmap(h.full, 1200) ?: fetchBitmap(h.thumb, 1000)
             if (b == null) {
                 runOnUiThread {
                     spinner.visibility = View.GONE

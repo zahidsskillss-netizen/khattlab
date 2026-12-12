@@ -490,4 +490,10 @@
     <string name="img_source">Images from Openverse (free / Creative Commons)</string>
     <string name="src_gallery">From gallery</string>
     <string name="src_internet">Search internet</string>
+    <string name="ob_your_details">Your details (added to templates automatically)</string>
+    <string name="ob_your_name">Your name</string>
+    <string name="ob_brand_name">Brand name</string>
+    <string name="ob_brand_logo">Brand logo</string>
+    <string name="ob_logo_hint">Shown where templates have a logo spot</string>
+    <string name="ob_add_logo">Add logo</string>
 </resources>
