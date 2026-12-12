@@ -157,6 +157,7 @@ class MainActivity : Activity(), EditorView.Listener {
     // ================= life cycle =================
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.AppTheme)   // leave the branded splash behind
         super.onCreate(savedInstanceState)
         if (Trial.expired(this)) {
             showExpired()
@@ -204,7 +205,28 @@ class MainActivity : Activity(), EditorView.Listener {
         refreshTools()
         onHistoryChanged()
         handleIncoming(intent)
+        resumeOrSeed()
+        maybeShowTutorial()
+    }
+
+    /** Resume the project the user last worked on; otherwise seed the starter design. */
+    private fun resumeOrSeed() {
+        if (intent?.data != null) return     // opening a specific file takes over
+        val last = appPrefs.getString("last_open_id", null)
+        if (last != null) {
+            val info = projects.list().firstOrNull { it.id == last }
+            if (info != null) { openProject(info); return }
+        }
         maybeSeedDefault()
+    }
+
+    /** Show the usage guide once, after the user has passed onboarding. */
+    private fun maybeShowTutorial() {
+        if (!LocaleManager.hasChosen(this)) return    // onboarding is showing first
+        if (intent?.data != null) return
+        if (appPrefs.getBoolean("tutorial_seen", false)) return
+        appPrefs.edit().putBoolean("tutorial_seen", true).apply()
+        editor.post { startActivity(Intent(this, TutorialActivity::class.java)) }
     }
 
     /** Bring in (and open) the bundled starter design (assets/default.plp) once. */
@@ -671,8 +693,6 @@ class MainActivity : Activity(), EditorView.Listener {
                     if (editor.layers.isEmpty()) toast(R.string.multi_empty)
                     else { editor.multiMode = true; toast(R.string.multi_on); refreshTools() }
                 },
-                toolButton("language", R.drawable.ic_language, R.string.t_language) { pickLanguage() },
-                toolButton("theme", R.drawable.ic_palette, R.string.t_theme) { pickTheme() },
                 panelTool("projects", R.drawable.ic_folder, R.string.t_projects),
                 panelTool("templates", R.drawable.ic_dashboard_customize, R.string.t_templates),
                 toolButton("add", R.drawable.ic_text_fields, R.string.t_add_text) { promptText(null) },
@@ -686,11 +706,7 @@ class MainActivity : Activity(), EditorView.Listener {
                 panelTool("canvas", R.drawable.ic_aspect_ratio, R.string.t_canvas),
                 toolButton("import", R.drawable.ic_font_download, R.string.t_import_font) { importFont() },
                 toolButton("new", R.drawable.ic_note_add, R.string.t_new) { confirmNew() },
-                toolButton("brand", R.drawable.ic_edit, R.string.ob_your_details) {
-                    @Suppress("DEPRECATION")
-                    startActivityForResult(Intent(this, OnboardingActivity::class.java), REQ_ONBOARD)
-                },
-                toolButton("about", R.drawable.ic_info, R.string.t_about) { showAbout() }
+                toolButton("settings", R.drawable.ic_tune, R.string.t_settings) { openSettings() }
             )
         }
         tools.removeAllViews()
@@ -2210,6 +2226,36 @@ class MainActivity : Activity(), EditorView.Listener {
         startActivity(Intent(this, AboutActivity::class.java))
     }
 
+    private fun startTutorial() {
+        startActivity(Intent(this, TutorialActivity::class.java))
+    }
+
+    /** One place for language, theme, brand, export, guide and about. */
+    private fun openSettings() {
+        val items = arrayOf(
+            getString(R.string.t_language),
+            getString(R.string.t_theme),
+            getString(R.string.ob_your_details),
+            getString(R.string.set_export),
+            getString(R.string.set_guide),
+            getString(R.string.t_about)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.t_settings)
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> pickLanguage()
+                    1 -> pickTheme()
+                    2 -> { @Suppress("DEPRECATION") startActivityForResult(Intent(this, OnboardingActivity::class.java), REQ_ONBOARD) }
+                    3 -> showExport(false)
+                    4 -> startTutorial()
+                    5 -> showAbout()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     // ================= shapes, stickers, drawing =================
 
     private fun shapePreview(kind: Int, size: Int): Bitmap {
@@ -3013,6 +3059,7 @@ class MainActivity : Activity(), EditorView.Listener {
             return
         }
         val id = currentId ?: projects.newId().also { currentId = it }
+        appPrefs.edit().putString("last_open_id", id).apply()   // so we can resume on next launch
         if (currentName.isEmpty()) currentName = defaultName()
         val thumb = try { editor.renderThumb(dp(140)) } catch (e: OutOfMemoryError) { null }
         val snap = projects.snapshot(id, currentName, editor.doc, editor.layers.toList(), thumb)
@@ -3052,6 +3099,7 @@ class MainActivity : Activity(), EditorView.Listener {
                     } else {
                         editor.loadDoc(p.doc, p.layers)
                         currentId = info.id
+                        appPrefs.edit().putString("last_open_id", info.id).apply()
                         currentName = p.name.ifEmpty { defaultName() }
                         dirty = false
                         closePanel()

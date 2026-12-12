@@ -10,6 +10,12 @@
         <item name="android:alertDialogTheme">@style/DialogTheme</item>
     </style>
 
+    <!-- Branded cold-start splash; MainActivity switches to AppTheme in onCreate -->
+    <style name="SplashTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+
     <style name="DialogTheme" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">@color/gold</item>
     </style>

@@ -496,4 +496,26 @@
     <string name="ob_brand_logo">Brand logo</string>
     <string name="ob_logo_hint">Shown where templates have a logo spot</string>
     <string name="ob_add_logo">Add logo</string>
+    <string name="t_settings">Settings</string>
+    <string name="set_export">Export quality &amp; size</string>
+    <string name="set_guide">How to use (guide)</string>
+    <string name="tut_title">How to use NawakhtGar</string>
+    <string name="tut_sub">A quick guide to get you started</string>
+    <string name="tut1_t">Start a design</string>
+    <string name="tut1_d">Open a ready template from Templates, or tap the + button for a blank page. Pick a canvas size that fits your post.</string>
+    <string name="tut2_t">Add text</string>
+    <string name="tut2_d">Tap “Add text”, type your words, then style it — font, color, spacing and alignment.</string>
+    <string name="tut3_t">3D &amp; text styles</string>
+    <string name="tut3_d">Use one-tap styles, or give real 3D depth, bevel, shadow and gradients to make text pop.</string>
+    <string name="tut4_t">Add images</string>
+    <string name="tut4_d">Add a photo from your gallery or search the internet. Remove its background, or place it inside a shape.</string>
+    <string name="tut5_t">Shapes, stickers &amp; drawing</string>
+    <string name="tut5_d">Add shapes and stickers, or draw freely with the brush and the pen (vector) tool.</string>
+    <string name="tut6_t">Move precisely</string>
+    <string name="tut6_d">Drag to move — guide lines help you center. Pinch to resize and rotate. Corner buttons delete or duplicate a layer.</string>
+    <string name="tut7_t">Your brand, auto-added</string>
+    <string name="tut7_d">Set your name, brand name and logo once in Settings. They fill into templates automatically, in the right spots.</string>
+    <string name="tut8_t">Save &amp; share</string>
+    <string name="tut8_d">Tap Save to export as PNG or JPG at your chosen size, or share it straight to any app.</string>
+    <string name="tut_done">Got it, let\'s start</string>
 </resources>

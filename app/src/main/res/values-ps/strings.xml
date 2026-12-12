@@ -496,4 +496,26 @@
     <string name="ob_brand_logo">د برانډ لوګو</string>
     <string name="ob_logo_hint">هلته ښکاري چیرته چې ټمپلیټ د لوګو ځای لري</string>
     <string name="ob_add_logo">لوګو اضافه کړه</string>
+    <string name="t_settings">تنظیمات</string>
+    <string name="set_export">د صادرولو کیفیت او اندازه</string>
+    <string name="set_guide">د کارونې لارښود</string>
+    <string name="tut_title">د نوښتګر کارونه</string>
+    <string name="tut_sub">یو چټک لارښود چې پیل وکړئ</string>
+    <string name="tut1_t">ډیزاین پیل کړئ</string>
+    <string name="tut1_d">له «ټمپلیټونو» څخه یو چمتو ډیزاین پرانیزئ، یا د + تڼۍ کېکاږئ د سپینې پاڼې لپاره. د پوست سره سمه اندازه وټاکئ.</string>
+    <string name="tut2_t">متن اضافه کړئ</string>
+    <string name="tut2_d">«متن اضافه کړئ» کېکاږئ، خپل متن ولیکئ، بیا یې سمبال کړئ — فونټ، رنګ، واټن او کتار.</string>
+    <string name="tut3_t">۳D او د متن سټایلونه</string>
+    <string name="tut3_d">یو-کلیک سټایلونه وکاروئ، یا متن ته ریښتینی ۳D ژوروالی، بیول، سیوری او ګرادیانت ورکړئ.</string>
+    <string name="tut4_t">عکسونه اضافه کړئ</string>
+    <string name="tut4_d">له ګالرۍ عکس اضافه کړئ یا په انټرنیټ کې یې ولټوئ. شالید یې لرې کړئ، یا یې د یو شکل دننه واچوئ.</string>
+    <string name="tut5_t">شکلونه، سټیکرونه او انځورول</string>
+    <string name="tut5_d">شکلونه او سټیکرونه اضافه کړئ، یا په قلم (برش) او ویکتور قلم سره آزاد انځور وکړئ.</string>
+    <string name="tut6_t">دقیق حرکت</string>
+    <string name="tut6_d">د حرکت لپاره یې کش کړئ — د لارښود کرښې د منځ کولو کې مرسته کوي. د اندازې/څرخولو لپاره دوه ګوتې. د کونج تڼۍ پرت ړنګوي یا نقلوي.</string>
+    <string name="tut7_t">ستاسو برانډ، پخپله</string>
+    <string name="tut7_d">خپل نوم، برانډ نوم او لوګو یو ځل په تنظیماتو کې ورکړئ. بیا پخپله په ټمپلیټونو کې په سمو ځایونو کې ډکیږي.</string>
+    <string name="tut8_t">خوندي او شریکول</string>
+    <string name="tut8_d">«خوندي» کېکاږئ چې PNG یا JPG په خپله اندازه صادر کړئ، یا یې مستقیم هر اپ ته شریک کړئ.</string>
+    <string name="tut_done">پوه شوم، پیل یې کړو</string>
 </resources>
