@@ -28,6 +28,11 @@ jobs:
           set -o pipefail
           gradle assembleDebug --no-daemon 2>&1 | tee build.log
 
+      - name: Build signed release AAB + APK (for Google Play)
+        run: |
+          set -o pipefail
+          gradle bundleRelease assembleRelease --no-daemon 2>&1 | tee -a build.log
+
       - name: Report build errors
         if: failure()
         env:
@@ -39,18 +44,28 @@ jobs:
           $body
           \`\`\`"
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk NawakhtGar.apk
+      - name: Collect outputs
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk NawakhtGar.apk
+          cp app/build/outputs/bundle/release/app-release.aab NawakhtGar-release.aab || true
+          cp app/build/outputs/apk/release/app-release.apk NawakhtGar-release.apk || true
+          ls -la NawakhtGar* || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: NawakhtGar-apk
-          path: NawakhtGar.apk
+          path: |
+            NawakhtGar.apk
+            NawakhtGar-release.aab
+            NawakhtGar-release.apk
 
       - name: Publish release (direct download link)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: NawakhtGar (build ${{ github.run_number }})
-          files: NawakhtGar.apk
+          files: |
+            NawakhtGar.apk
+            NawakhtGar-release.aab
+            NawakhtGar-release.apk
           make_latest: true
