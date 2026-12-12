@@ -41,6 +41,9 @@ class ImageSearchActivity : Activity() {
     companion object {
         const val EXTRA_REQ = "req"
         const val EXTRA_PATH = "path"
+        // Optional extra source: paste a free Pixabay API key (pixabay.com/api/docs) to
+        // add Pixabay's large library on top of Wikimedia + Openverse. Empty = off.
+        const val PIXABAY_KEY = ""
     }
 
     private data class Hit(val thumb: String, val full: String)
@@ -180,12 +183,19 @@ class ImageSearchActivity : Activity() {
         spinner.visibility = View.VISIBLE
         io.execute {
             val found = ArrayList<Hit>()
-            var err = false
-            // Primary: Wikimedia Commons (fully free, no key, very reliable worldwide).
+            val seen = HashSet<String>()
+            var anyOk = false
+            fun add(thumb: String, full: String) {
+                if (thumb.isEmpty()) return
+                if (!seen.add(thumb)) return
+                found.add(Hit(thumb, full))
+            }
+
+            // Source 1: Wikimedia Commons (free, no key, reliable worldwide).
             try {
                 val url = URL(
                     "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
-                        "&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch=" +
+                        "&generator=search&gsrnamespace=6&gsrlimit=60&gsrsearch=" +
                         URLEncoder.encode(q, "UTF-8") +
                         "&prop=imageinfo&iiprop=url|mime&iiurlwidth=320"
                 )
@@ -194,8 +204,8 @@ class ImageSearchActivity : Activity() {
                 c.instanceFollowRedirects = true
                 c.setRequestProperty("User-Agent", "NawakhtGar/1.0 (Android image picker)")
                 c.setRequestProperty("Accept", "application/json")
-                val code = c.responseCode
-                if (code in 200..299) {
+                if (c.responseCode in 200..299) {
+                    anyOk = true
                     val body = c.inputStream.bufferedReader().use { it.readText() }
                     val pages = JSONObject(body).optJSONObject("query")?.optJSONObject("pages")
                     if (pages != null) {
@@ -205,45 +215,68 @@ class ImageSearchActivity : Activity() {
                             val ii = o.optJSONArray("imageinfo") ?: continue
                             if (ii.length() == 0) continue
                             val info = ii.getJSONObject(0)
-                            val mime = info.optString("mime")
-                            if (!mime.startsWith("image/")) continue
+                            if (!info.optString("mime").startsWith("image/")) continue
                             val thumb = info.optString("thumburl").ifEmpty { info.optString("url") }
                             if (thumb.isEmpty()) continue
-                            // a larger version for the final pick (swap the thumbnail width)
                             val full = if (thumb.contains("/320px-")) thumb.replace("/320px-", "/1200px-")
                                        else info.optString("url").ifEmpty { thumb }
-                            found.add(Hit(thumb, full))
+                            add(thumb, full)
                         }
                     }
-                } else err = true
+                }
                 c.disconnect()
-            } catch (e: Exception) { err = true }
+            } catch (e: Exception) { /* try the next source */ }
 
-            // Fallback: Openverse, if Wikimedia gave nothing.
-            if (found.isEmpty()) {
+            // Source 2: Openverse (free, no key) — merged in, deduped, for more results.
+            try {
+                val url = URL(
+                    "https://api.openverse.org/v1/images/?q=" +
+                        URLEncoder.encode(q, "UTF-8") + "&page_size=50&mature=false"
+                )
+                val c = url.openConnection() as HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 20000
+                c.instanceFollowRedirects = true
+                c.setRequestProperty("User-Agent", "NawakhtGar/1.0")
+                c.setRequestProperty("Accept", "application/json")
+                if (c.responseCode in 200..299) {
+                    anyOk = true
+                    val body = c.inputStream.bufferedReader().use { it.readText() }
+                    val arr = JSONObject(body).optJSONArray("results")
+                    if (arr != null) for (i in 0 until arr.length()) {
+                        val o = arr.getJSONObject(i)
+                        val thumb = o.optString("thumbnail").ifEmpty { o.optString("url") }
+                        val full = o.optString("url").ifEmpty { thumb }
+                        add(thumb, full)
+                    }
+                }
+                c.disconnect()
+            } catch (e: Exception) { /* keep what we have */ }
+
+            // Source 3 (optional): Pixabay — huge free library. Add a free API key below
+            // (https://pixabay.com/api/docs/) to switch it on; empty key skips it.
+            if (PIXABAY_KEY.isNotEmpty()) {
                 try {
                     val url = URL(
-                        "https://api.openverse.org/v1/images/?q=" +
-                            URLEncoder.encode(q, "UTF-8") + "&page_size=30&mature=false"
+                        "https://pixabay.com/api/?key=" + PIXABAY_KEY + "&safesearch=true&per_page=50&q=" +
+                            URLEncoder.encode(q, "UTF-8")
                     )
                     val c = url.openConnection() as HttpURLConnection
                     c.connectTimeout = 15000; c.readTimeout = 20000
                     c.instanceFollowRedirects = true
                     c.setRequestProperty("User-Agent", "NawakhtGar/1.0")
-                    c.setRequestProperty("Accept", "application/json")
                     if (c.responseCode in 200..299) {
+                        anyOk = true
                         val body = c.inputStream.bufferedReader().use { it.readText() }
-                        val arr = JSONObject(body).optJSONArray("results")
+                        val arr = JSONObject(body).optJSONArray("hits")
                         if (arr != null) for (i in 0 until arr.length()) {
                             val o = arr.getJSONObject(i)
-                            val thumb = o.optString("thumbnail").ifEmpty { o.optString("url") }
-                            val full = o.optString("url").ifEmpty { thumb }
-                            if (thumb.isNotEmpty()) found.add(Hit(thumb, full))
+                            val thumb = o.optString("webformatURL").ifEmpty { o.optString("previewURL") }
+                            val full = o.optString("largeImageURL").ifEmpty { thumb }
+                            add(thumb, full)
                         }
-                        err = false
                     }
                     c.disconnect()
-                } catch (e: Exception) { /* keep whatever Wikimedia error state we had */ }
+                } catch (e: Exception) { /* keep what we have */ }
             }
 
             runOnUiThread {
@@ -252,8 +285,8 @@ class ImageSearchActivity : Activity() {
                 adapter.notifyDataSetChanged()
                 status.text = when {
                     found.isNotEmpty() -> ""
-                    err -> getString(R.string.img_search_err)
-                    else -> getString(R.string.img_search_empty)
+                    anyOk -> getString(R.string.img_search_empty)
+                    else -> getString(R.string.img_search_err)
                 }
             }
             for (h in found) loadThumb(h.thumb)
