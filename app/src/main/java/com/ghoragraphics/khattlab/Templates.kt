@@ -2,6 +2,7 @@ package com.ghoragraphics.khattlab
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import org.json.JSONObject
 import kotlin.math.max
@@ -37,9 +38,15 @@ class Templates(private val ctx: Context, private val fonts: FontManager) {
     private fun json(file: String): JSONObject =
         JSONObject(ctx.assets.open("templates/$file").bufferedReader().use { it.readText() })
 
+    /** Loads a bundled image shipped inside assets/templates (for ready 3D elements, mockups…). */
+    private fun assetPic(name: String?): Bitmap? {
+        if (name.isNullOrBlank()) return null
+        return try { ctx.assets.open("templates/$name").use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+    }
+
     /** The page and its layers, ready to put in the editor. */
     fun load(item: Item): ProjectStore.Loaded? = try {
-        ProjectStore.parse(json(item.file), LocaleManager.lang(ctx)) { null }
+        ProjectStore.parse(json(item.file), LocaleManager.lang(ctx)) { assetPic(it) }
     } catch (e: Exception) {
         null
     }
@@ -48,7 +55,7 @@ class Templates(private val ctx: Context, private val fonts: FontManager) {
 
     /** Draws any design JSON small (longest side = [side]). Slow: call it off the main thread. */
     fun render(j: JSONObject, side: Int): Bitmap? = try {
-        val p = ProjectStore.parse(j, LocaleManager.lang(ctx)) { null }
+        val p = ProjectStore.parse(j, LocaleManager.lang(ctx)) { assetPic(it) }
         val k = side / max(p.doc.width, p.doc.height).toFloat()
         val b = Bitmap.createBitmap(
             (p.doc.width * k).roundToInt().coerceAtLeast(1),
