@@ -43,7 +43,7 @@ class ImageSearchActivity : Activity() {
         const val EXTRA_PATH = "path"
         // Optional extra source: paste a free Pixabay API key (pixabay.com/api/docs) to
         // add Pixabay's large library on top of Wikimedia + Openverse. Empty = off.
-        const val PIXABAY_KEY = ""
+        const val PIXABAY_KEY = "48637268-9d90f720cc915be5d0fdee0d4"
     }
 
     private data class Hit(val thumb: String, val full: String)
