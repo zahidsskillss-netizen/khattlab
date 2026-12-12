@@ -518,4 +518,6 @@
     <string name="tut8_t">خوندي او شریکول</string>
     <string name="tut8_d">«خوندي» کېکاږئ چې PNG یا JPG په خپله اندازه صادر کړئ، یا یې مستقیم هر اپ ته شریک کړئ.</string>
     <string name="tut_done">پوه شوم، پیل یې کړو</string>
+    <string name="t_stickers_gfx">ګرافیک</string>
+    <string name="t_stickers_emoji">ایموجي</string>
 </resources>

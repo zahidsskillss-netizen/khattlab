@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -2328,9 +2329,39 @@ class MainActivity : Activity(), EditorView.Listener {
             .show()
     }
 
+    // Bundled original clipart (assets/stickers/<name>.png), grouped by theme.
+    private val GFX_STICKERS = listOf(
+        "dec_star", "dec_sparkle", "dec_heart", "dec_crown", "dec_badge", "dec_ribbon",
+        "isl_crescent", "isl_mosque", "isl_lantern", "isl_arch", "isl_rosette", "isl_beads",
+        "soc_play", "soc_pin", "soc_verified", "soc_chat", "soc_camera", "soc_music"
+    )
+
     private fun buildStickersPanel(box: LinearLayout) {
+        val perRow = (resources.displayMetrics.widthPixels - dp(28)) / dp(56)
+
+        // --- graphics (image) stickers ---
+        box.addView(stickerHeader(R.string.t_stickers_gfx))
+        val ggrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        var grow: LinearLayout? = null
+        GFX_STICKERS.forEachIndexed { i, name ->
+            if (i % perRow == 0) {
+                grow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                ggrid.addView(grow)
+            }
+            val iv = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(7), dp(7), dp(7), dp(7))
+                background = ripple()
+                try { assets.open("stickers/$name.png").use { setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) {}
+                setOnClickListener { addImageSticker("$name.png") }
+            }
+            grow?.addView(iv, LinearLayout.LayoutParams(dp(56), dp(56)))
+        }
+        box.addView(ggrid)
+
+        // --- emoji stickers ---
+        box.addView(stickerHeader(R.string.t_stickers_emoji))
         val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val perRow = (resources.displayMetrics.widthPixels - dp(28)) / dp(52)
         var row: LinearLayout? = null
         STICKERS.forEachIndexed { i, e ->
             if (i % perRow == 0) {
@@ -2345,9 +2376,23 @@ class MainActivity : Activity(), EditorView.Listener {
                 background = ripple()
                 setOnClickListener { addSticker(e) }
             }
-            row?.addView(tv, LinearLayout.LayoutParams(dp(52), dp(52)))
+            row?.addView(tv, LinearLayout.LayoutParams(dp(56), dp(56)))
         }
         box.addView(grid)
+    }
+
+    private fun stickerHeader(res: Int) = TextView(this).apply {
+        setText(res); setTextColor(gold); textSize = 13f
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(6), dp(10), dp(6), dp(6))
+    }
+
+    private fun addImageSticker(file: String) {
+        val bmp = try {
+            assets.open("stickers/$file").use { BitmapFactory.decodeStream(it) }
+        } catch (e: Exception) { null } ?: return
+        editor.addImage(bmp)
+        ui { it.scale = (min(editor.doc.width, editor.doc.height) * 0.34f) / it.bitmap.width }
     }
 
     private fun addSticker(e: String) {

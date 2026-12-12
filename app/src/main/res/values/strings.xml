@@ -518,4 +518,6 @@
     <string name="tut8_t">Save &amp; share</string>
     <string name="tut8_d">Tap Save to export as PNG or JPG at your chosen size, or share it straight to any app.</string>
     <string name="tut_done">Got it, let\'s start</string>
+    <string name="t_stickers_gfx">Graphics</string>
+    <string name="t_stickers_emoji">Emoji</string>
 </resources>
