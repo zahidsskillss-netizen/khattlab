@@ -84,7 +84,7 @@ class ImageSearchActivity : Activity() {
             setTextColor(gold)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         head.addView(TextView(this).apply {
-            text = "✕"
+            setText("✕" as CharSequence)
             textSize = 20f
             setTextColor(gold)
             setPadding(dp(12), dp(6), dp(12), dp(6))
