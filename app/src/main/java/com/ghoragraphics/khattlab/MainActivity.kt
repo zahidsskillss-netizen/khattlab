@@ -207,16 +207,21 @@ class MainActivity : Activity(), EditorView.Listener {
         maybeSeedDefault()
     }
 
-    /** On the very first launch, open the bundled starter design (assets/default.plp). */
+    /** Bring in (and open) the bundled starter design (assets/default.plp) once. */
     private fun maybeSeedDefault() {
-        if (appPrefs.getBoolean("seeded_default", false)) return
-        // if the app was opened to show a file, let that take over
-        if (intent?.data != null) { appPrefs.edit().putBoolean("seeded_default", true).apply(); return }
+        // Versioned key: re-seeds on this update so the default design reappears for
+        // users who updated from a build where it failed to import or was lost.
+        if (appPrefs.getBoolean("seeded_default_v2", false)) return
+        // if the app was opened to show a specific file, let that take over this launch
+        if (intent?.data != null) return
         Thread {
             val id = try { assets.open("default.plp").use { projects.importPlp(it) } } catch (e: Exception) { null }
-            appPrefs.edit().putBoolean("seeded_default", true).apply()
-            if (id != null) runOnUiThread {
-                projects.list().firstOrNull { it.id == id }?.let { openProject(it) }
+            // Only mark done on a successful import, otherwise retry on the next launch.
+            if (id != null) {
+                appPrefs.edit().putBoolean("seeded_default_v2", true).apply()
+                runOnUiThread {
+                    projects.list().firstOrNull { it.id == id }?.let { openProject(it) }
+                }
             }
         }.start()
     }
