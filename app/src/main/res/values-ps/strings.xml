@@ -486,7 +486,7 @@
     <string name="img_search_title">د عکسونو لټون</string>
     <string name="img_search_hint">له انټرنیټه د عکس لپاره لټون وکړئ…</string>
     <string name="img_search_empty">هیڅ عکس ونه موندل شو. بله کلمه وآزمویئ.</string>
-    <string name="img_search_err">د انټرنیټ اتصال نشته.</string>
+    <string name="img_search_err">عکسونه رانغلل. انټرنیټ یا بله کلمه وآزمویئ.</string>
     <string name="img_source">عکسونه د Openverse څخه (وړیا / کریېټیو کامنز)</string>
     <string name="src_gallery">له ګالرۍ څخه</string>
     <string name="src_internet">په انټرنیټ کې لټون</string>
