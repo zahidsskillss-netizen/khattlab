@@ -254,6 +254,12 @@ class EditorView @JvmOverloads constructor(
     private var mode = 0 // 0 none, 1 drag, 2 pinch, 3 handle scale+rotate, 4 handle scale, 5 pull a perspective corner
     private var lastX = 0f
     private var lastY = 0f
+    // raw-drag anchors: layer position and finger position captured when the drag begins,
+    // so each move is derived from the absolute finger delta (no snap feedback build-up)
+    private var dragStartX = 0f
+    private var dragStartY = 0f
+    private var dragFromX = 0f
+    private var dragFromY = 0f
     private var downVX = 0f
     private var downVY = 0f
     private var moved = false
@@ -1409,6 +1415,12 @@ class EditorView @JvmOverloads constructor(
                     mode = 1
                     lastX = dx
                     lastY = dy
+                    // capture absolute anchors so the move follows the raw finger delta
+                    val sel = selected!!
+                    dragStartX = sel.x
+                    dragStartY = sel.y
+                    dragFromX = dx
+                    dragFromY = dy
                     downOnEmpty = hit == null
                 } else {
                     mode = 0
@@ -1433,8 +1445,10 @@ class EditorView @JvmOverloads constructor(
                         commitOnce()
                         val dx = toDocX(e.x)
                         val dy = toDocY(e.y)
-                        s.x += dx - lastX
-                        s.y += dy - lastY
+                        // absolute: position = start position + raw finger travel.
+                        // Rebuilt from scratch each frame so snapping never feeds back on itself.
+                        s.x = dragStartX + (dx - dragFromX)
+                        s.y = dragStartY + (dy - dragFromY)
                         lastX = dx
                         lastY = dy
                         applySnap(s)
@@ -1472,6 +1486,13 @@ class EditorView @JvmOverloads constructor(
                     val stay = if (e.actionIndex == 0) 1 else 0
                     lastX = toDocX(e.getX(stay))
                     lastY = toDocY(e.getY(stay))
+                    val sel = selected
+                    if (sel != null) {
+                        dragStartX = sel.x
+                        dragStartY = sel.y
+                        dragFromX = lastX
+                        dragFromY = lastY
+                    }
                     moved = true
                     mode = 1
                 }
@@ -1496,29 +1517,37 @@ class EditorView @JvmOverloads constructor(
     private fun applySnap(s: Layer) {
         snapGX = Float.NaN; snapGY = Float.NaN
         if (!snapOn) return
-        val tol = 4.5f / fit          // small, gentle snap zone so dragging stays smooth
+        // Centre targets catch a little wider so dropping a small text into the middle of
+        // a shape is easy; edges catch tighter so free placement never feels locked.
+        val tolC = 7f / fit
+        val tolE = 3.2f / fit
         val b = s.pageBounds(fonts)
-        val xTargets = ArrayList<Float>(16)
-        val yTargets = ArrayList<Float>(16)
-        xTargets.add(0f); xTargets.add(doc.width / 2f); xTargets.add(doc.width.toFloat())
-        yTargets.add(0f); yTargets.add(doc.height / 2f); yTargets.add(doc.height.toFloat())
+        // targets paired with a flag: true = centre line (wider catch)
+        val xT = ArrayList<Float>(16); val xC = ArrayList<Boolean>(16)
+        val yT = ArrayList<Float>(16); val yC = ArrayList<Boolean>(16)
+        fun addX(v: Float, c: Boolean) { xT.add(v); xC.add(c) }
+        fun addY(v: Float, c: Boolean) { yT.add(v); yC.add(c) }
+        addX(0f, false); addX(doc.width / 2f, true); addX(doc.width.toFloat(), false)
+        addY(0f, false); addY(doc.height / 2f, true); addY(doc.height.toFloat(), false)
         for (l in layers) {
             if (l === s || l.hidden) continue
             val lb = l.pageBounds(fonts)
-            xTargets.add(lb.left); xTargets.add(lb.centerX()); xTargets.add(lb.right)
-            yTargets.add(lb.top); yTargets.add(lb.centerY()); yTargets.add(lb.bottom)
+            addX(lb.left, false); addX(lb.centerX(), true); addX(lb.right, false)
+            addY(lb.top, false); addY(lb.centerY(), true); addY(lb.bottom, false)
         }
         val ax = floatArrayOf(b.left, b.centerX(), b.right)
         val ay = floatArrayOf(b.top, b.centerY(), b.bottom)
-        var bestX = tol; var dx = 0f
-        for (a in ax) for (tx in xTargets) {
-            val d = tx - a; val ad = if (d < 0) -d else d
-            if (ad < bestX) { bestX = ad; dx = d; snapGX = tx }
+        var bestX = Float.MAX_VALUE; var dx = 0f
+        for (a in ax) for (i in xT.indices) {
+            val tol = if (xC[i]) tolC else tolE
+            val d = xT[i] - a; val ad = if (d < 0) -d else d
+            if (ad <= tol && ad < bestX) { bestX = ad; dx = d; snapGX = xT[i] }
         }
-        var bestY = tol; var dy = 0f
-        for (a in ay) for (ty in yTargets) {
-            val d = ty - a; val ad = if (d < 0) -d else d
-            if (ad < bestY) { bestY = ad; dy = d; snapGY = ty }
+        var bestY = Float.MAX_VALUE; var dy = 0f
+        for (a in ay) for (i in yT.indices) {
+            val tol = if (yC[i]) tolC else tolE
+            val d = yT[i] - a; val ad = if (d < 0) -d else d
+            if (ad <= tol && ad < bestY) { bestY = ad; dy = d; snapGY = yT[i] }
         }
         s.x += dx; s.y += dy
     }

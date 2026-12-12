@@ -482,4 +482,12 @@
     <string name="lang_es" translatable="false">Español</string>
     <string name="lang_fr" translatable="false">Français</string>
     <string name="lang_de" translatable="false">Deutsch</string>
+    <string name="t_search_image">د عکس لټون</string>
+    <string name="img_search_title">د عکسونو لټون</string>
+    <string name="img_search_hint">له انټرنیټه د عکس لپاره لټون وکړئ…</string>
+    <string name="img_search_empty">هیڅ عکس ونه موندل شو. بله کلمه وآزمویئ.</string>
+    <string name="img_search_err">د انټرنیټ اتصال نشته.</string>
+    <string name="img_source">عکسونه د Openverse څخه (وړیا / کریېټیو کامنز)</string>
+    <string name="src_gallery">له ګالرۍ څخه</string>
+    <string name="src_internet">په انټرنیټ کې لټون</string>
 </resources>

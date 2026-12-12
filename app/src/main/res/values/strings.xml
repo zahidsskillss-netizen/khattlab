@@ -482,4 +482,12 @@
     <string name="lang_es" translatable="false">Español</string>
     <string name="lang_fr" translatable="false">Français</string>
     <string name="lang_de" translatable="false">Deutsch</string>
+    <string name="t_search_image">Search image</string>
+    <string name="img_search_title">Search images</string>
+    <string name="img_search_hint">Search the internet for an image…</string>
+    <string name="img_search_empty">No images found. Try another word.</string>
+    <string name="img_search_err">No internet connection.</string>
+    <string name="img_source">Images from Openverse (free / Creative Commons)</string>
+    <string name="src_gallery">From gallery</string>
+    <string name="src_internet">Search internet</string>
 </resources>

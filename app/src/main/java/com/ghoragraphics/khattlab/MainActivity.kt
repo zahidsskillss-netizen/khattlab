@@ -64,6 +64,7 @@ class MainActivity : Activity(), EditorView.Listener {
         private const val REQ_SHAPE_IMG = 17
         private const val REQ_BG_REMOVE = 18
         private const val REQ_ONBOARD = 30
+        private const val REQ_IMG_SEARCH = 31
         private const val REQ_PLP_SAVE = 19
         private const val REQ_PLP_OPEN = 20
         private const val REQ_FONT_TREE = 21
@@ -196,6 +197,8 @@ class MainActivity : Activity(), EditorView.Listener {
         findViewById<ImageView>(R.id.btn_zoom).setOnClickListener { toggleZoom(it as ImageView) }
         findViewById<View>(R.id.btn_save).setOnClickListener { saveImage() }
         findViewById<View>(R.id.btn_share).setOnClickListener { shareImage() }
+        findViewById<View>(R.id.fab_new).setOnClickListener { confirmNew() }
+        findViewById<View>(R.id.fab_search).setOnClickListener { searchImage(REQ_ADD_IMAGE) }
 
         applyChrome()
         refreshTools()
@@ -251,6 +254,32 @@ class MainActivity : Activity(), EditorView.Listener {
         (tools.parent as View).background = panelBg()
         panelHost.background = panelBg()
         layersBox.setBackgroundColor(thm.panel)
+
+        // floating round buttons at the canvas bottom-start: "+" new page, image search
+        findViewById<ImageView>(R.id.fab_new).apply {
+            background = fabBg(true)
+            imageTintList = ColorStateList.valueOf(if (thm.light) 0xFF3C2600.toInt() else 0xFF2A1C00.toInt())
+        }
+        findViewById<ImageView>(R.id.fab_search).apply {
+            background = fabBg(false)
+            imageTintList = ColorStateList.valueOf(gold)
+        }
+    }
+
+    /** Round floating button: gold-filled (primary) or dark glass with a gold rim. */
+    private fun fabBg(primary: Boolean): Drawable {
+        val g = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            if (primary) {
+                orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                colors = intArrayOf(gold2, gold, goldDk)
+                setStroke(dp(2).toInt(), 0xFFFBEEB2.toInt())
+            } else {
+                setColor(thm.panel)
+                setStroke(dp(2).toInt(), goldAlpha(0.65f))
+            }
+        }
+        return g
     }
 
     /** Vertical gradient bar with a thin gold line (top for bars, bottom for the top bar). */
@@ -3337,7 +3366,19 @@ class MainActivity : Activity(), EditorView.Listener {
 
     // ================= files =================
 
+    /** Ask whether the picture comes from the gallery or an internet search, then route it. */
     private fun pick(req: Int) {
+        val items = arrayOf(getString(R.string.src_gallery), getString(R.string.src_internet))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.t_add_image)
+            .setItems(items) { _, which ->
+                if (which == 0) pickFromGallery(req) else searchImage(req)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun pickFromGallery(req: Int) {
         val i = Intent(Intent.ACTION_GET_CONTENT).apply {
             type = "image/*"
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -3346,6 +3387,37 @@ class MainActivity : Activity(), EditorView.Listener {
             startActivityForResult(Intent.createChooser(i, getString(R.string.t_photo)), req)
         } catch (e: ActivityNotFoundException) {
             toast(R.string.err_no_app)
+        }
+    }
+
+    /** Launch the internet image search, remembering which slot the result should fill. */
+    private fun searchImage(targetReq: Int) {
+        val i = Intent(this, ImageSearchActivity::class.java)
+            .putExtra(ImageSearchActivity.EXTRA_REQ, targetReq)
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, REQ_IMG_SEARCH)
+    }
+
+    /** Apply a picked image (gallery Uri or a downloaded file) to the right layer/slot. */
+    private fun dispatchImage(req: Int, uri: Uri) {
+        when (req) {
+            REQ_BG_IMAGE -> loadBitmapThen(uri, 2560) { editor.setPhoto(it) }
+            REQ_ADD_IMAGE -> loadBitmapThen(uri, 1600) { editor.addImage(it) }
+            REQ_SHAPE_IMG -> loadBitmapThen(uri, 2048) { b ->
+                us { it.image = b; it.imgScale = 1f; it.imgX = 0f; it.imgY = 0f }
+                if (ss != null) openPanel("simage")
+            }
+            REQ_REPLACE -> loadBitmapThen(uri, 1600) { b ->
+                ui {
+                    val oldW = it.bitmap.width * it.scale
+                    it.bitmap = b
+                    it.scale = oldW / b.width
+                }
+            }
+            REQ_TEXTURE -> loadBitmapThen(uri, 1024) { b ->
+                ut { it.texture = b; it.fillMode = 2 }
+                if (activeTool == "texture") openPanel("texture")
+            }
         }
     }
 
@@ -3388,29 +3460,20 @@ class MainActivity : Activity(), EditorView.Listener {
             }
             return
         }
+        if (requestCode == REQ_IMG_SEARCH) {
+            if (resultCode != RESULT_OK || data == null) return
+            val path = data.getStringExtra(ImageSearchActivity.EXTRA_PATH) ?: return
+            val target = data.getIntExtra(ImageSearchActivity.EXTRA_REQ, REQ_ADD_IMAGE)
+            dispatchImage(target, Uri.fromFile(java.io.File(path)))
+            return
+        }
         if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         if (requestCode == REQ_PLP_SAVE) { writePlp(uri); return }
         if (requestCode == REQ_PLP_OPEN) { readPlp(uri); return }
         if (requestCode == REQ_FONT_TREE) { onFontTree(uri); return }
         when (requestCode) {
-            REQ_BG_IMAGE -> loadBitmapThen(uri, 2560) { editor.setPhoto(it) }
-            REQ_ADD_IMAGE -> loadBitmapThen(uri, 1600) { editor.addImage(it) }
-            REQ_SHAPE_IMG -> loadBitmapThen(uri, 2048) { b ->
-                us { it.image = b; it.imgScale = 1f; it.imgX = 0f; it.imgY = 0f }
-                if (ss != null) openPanel("simage")
-            }
-            REQ_REPLACE -> loadBitmapThen(uri, 1600) { b ->
-                ui {
-                    val oldW = it.bitmap.width * it.scale
-                    it.bitmap = b
-                    it.scale = oldW / b.width
-                }
-            }
-            REQ_TEXTURE -> loadBitmapThen(uri, 1024) { b ->
-                ut { it.texture = b; it.fillMode = 2 }
-                if (activeTool == "texture") openPanel("texture")
-            }
+            REQ_BG_IMAGE, REQ_ADD_IMAGE, REQ_SHAPE_IMG, REQ_REPLACE, REQ_TEXTURE -> dispatchImage(requestCode, uri)
             REQ_FONT -> {
                 val item = fonts.importFont(uri)
                 if (item == null) {
