@@ -228,19 +228,22 @@ class EditorView @JvmOverloads constructor(
         color = gold
         pathEffect = DashPathEffect(floatArrayOf(8f * density, 5f * density), 0f)
     }
-    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold }
+    // slightly see-through so the artwork/text under a handle stays visible
+    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = (gold and 0x00FFFFFF) or (0xCF shl 24) }
     private val handleRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * density
-        color = 0xFF141416.toInt()
+        color = 0xCC141416.toInt()
     }
     private val handleText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF141416.toInt()
+        color = 0xF0141416.toInt()
         textAlign = Paint.Align.CENTER
         textSize = 13f * density
         isFakeBoldText = true
     }
     private val handleR = 12f * density
+    /** Handles sit a little outside the box so they don't cover the text. */
+    private val handleOut = handleR * 1.15f
     private val handleGlyphs = arrayOf("✕", "⧉", "⤡", "⤢")
     private val selPath = Path()
     private val corners = FloatArray(8)
@@ -880,13 +883,24 @@ class EditorView @JvmOverloads constructor(
             return
         }
         val ty = (handleText.descent() + handleText.ascent()) / 2f
+        val hp = FloatArray(2)
         for (i in 0 until 4) {
-            val hx = corners[2 * i]
-            val hy = corners[2 * i + 1]
-            canvas.drawCircle(hx, hy, handleR, handlePaint)
-            canvas.drawCircle(hx, hy, handleR, handleRing)
-            canvas.drawText(handleGlyphs[i], hx, hy - ty, handleText)
+            handlePos(i, hp)
+            canvas.drawCircle(hp[0], hp[1], handleR, handlePaint)
+            canvas.drawCircle(hp[0], hp[1], handleR, handleRing)
+            canvas.drawText(handleGlyphs[i], hp[0], hp[1] - ty, handleText)
         }
+    }
+
+    /** Position of corner handle [i], pushed a little outward from the box centre. */
+    private fun handlePos(i: Int, out: FloatArray) {
+        val cx = (corners[0] + corners[2] + corners[4] + corners[6]) / 4f
+        val cy = (corners[1] + corners[3] + corners[5] + corners[7]) / 4f
+        val hx = corners[2 * i]; val hy = corners[2 * i + 1]
+        val dx = hx - cx; val dy = hy - cy
+        val d = hypot(dx, dy).coerceAtLeast(1f)
+        out[0] = hx + dx / d * handleOut
+        out[1] = hy + dy / d * handleOut
     }
 
     private fun warpCornersView(s: Layer) {
@@ -967,8 +981,10 @@ class EditorView @JvmOverloads constructor(
         val s = selected ?: return -1
         if (s.locked || s.hidden || perspEdit) return -1
         selectionCorners(s)
+        val hp = FloatArray(2)
         for (i in 0 until 4) {
-            if (hypot(vx - corners[2 * i], vy - corners[2 * i + 1]) <= handleR * 1.7f) return i
+            handlePos(i, hp)
+            if (hypot(vx - hp[0], vy - hp[1]) <= handleR * 1.7f) return i
         }
         return -1
     }
@@ -1480,7 +1496,7 @@ class EditorView @JvmOverloads constructor(
     private fun applySnap(s: Layer) {
         snapGX = Float.NaN; snapGY = Float.NaN
         if (!snapOn) return
-        val tol = 8f / fit            // ~8 view px
+        val tol = 4.5f / fit          // small, gentle snap zone so dragging stays smooth
         val b = s.pageBounds(fonts)
         val xTargets = ArrayList<Float>(16)
         val yTargets = ArrayList<Float>(16)
