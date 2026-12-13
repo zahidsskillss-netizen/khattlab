@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NawakhtGar</string>
+    <string name="app_name">NigarLab</string>
     <string name="undo">بېرته</string>
     <string name="redo">مخکې</string>
     <string name="share">شریکول</string>
@@ -63,9 +63,9 @@
     <string name="text_hint">خپل متن دلته ولیکئ…</string>
     <string name="exit_confirm">ستاسو کار به خوندي نه شي. وځئ؟</string>
     <string name="new_confirm">نوې خالي پاڼه پیل کړئ؟ (د بېرته تڼۍ سره یې بیا راګرځولای شئ)</string>
-    <string name="about_text">NawakhtGar — نسخه %1$s\n\nپر عکسونو د پښتو، دري، عربي او انګلیسي متن لیکلو او ډیزاین پروګرام.\n\nجوړونکی: Zahid Ullah Alokozay\nغوره ګرافیکس پرودکشن — Ghora Graphics\n\nټلګرام چینل: t.me/pashtoapp</string>
+    <string name="about_text">NigarLab — نسخه %1$s\n\nپر عکسونو د پښتو، دري، عربي او انګلیسي متن لیکلو او ډیزاین پروګرام.\n\nجوړونکی: Zahid Ullah Alokozay\nغوره ګرافیکس پرودکشن — Ghora Graphics\n\nټلګرام چینل: t.me/pashtoapp</string>
     <string name="loading">عکس راځي…</string>
-    <string name="saved">په ګالري کې خوندي شو (Pictures/NawakhtGar)</string>
+    <string name="saved">په ګالري کې خوندي شو (Pictures/NigarLab)</string>
     <string name="err_save">خوندي نه شو، بیا هڅه وکړئ</string>
     <string name="err_image">دا عکس خلاص نه شو</string>
     <string name="err_font">دا فونټ ونه منل شو. یوازې ‎.ttf‎ یا ‎.otf‎ فایلونه</string>
@@ -237,7 +237,7 @@
     <string name="ab_tagline">پر عکسونو د پښتو متن او ډیزاین اپ</string>
     <string name="ab_version">نسخه</string>
     <string name="ab_app_t">د اپ په اړه</string>
-    <string name="ab_app_text">نوښتګر پر عکسونو د پښتو، دري، عربي او انګلیسي متن لیکلو او ښکلي ډیزاین جوړولو اپ دی؛ ټول هغه څه چې یو ډیزاینر یې په موبایل کې غواړي.</string>
+    <string name="ab_app_text">نګارلیب پر عکسونو د پښتو، دري، عربي او انګلیسي متن لیکلو او ښکلي ډیزاین جوړولو اپ دی؛ ټول هغه څه چې یو ډیزاینر یې په موبایل کې غواړي.</string>
     <string name="ab_f1">ازاد پرسپکټیو: هر کونج جلا په ګوته کش کړئ</string>
     <string name="ab_f2">د شکل هر کونج جلا ګردول</string>
     <string name="ab_f3">جلا څنډه: له شکل سره وصل، خو له واټن سره</string>
@@ -246,7 +246,7 @@
     <string name="ab_f6">3D متن، سیوری، انعکاس او پروژې خوندي کول</string>
     <string name="ab_dev_t">جوړونکی</string>
     <string name="ab_dev_name">زاهدالله الکوزی</string>
-    <string name="ab_maker">د نوښتګر جوړونکی</string>
+    <string name="ab_maker">د نګارلیب جوړونکی</string>
     <string name="ab_me_text">ګرافیک ډیزاینر او ویډیو ایډیټر، له درې کالو ډېره تجربه، او د غوره ګرافیکس پروډکشن بنسټګر.</string>
     <string name="ab_chip1">ګرافیک ډیزاین</string>
     <string name="ab_chip2">ویډیو ایډیټ</string>
@@ -266,21 +266,21 @@
     <string name="ab_s5">د موبایل اپلیکېشن جوړول</string>
     <string name="ab_contact_now">همدا اوس اړیکه ونیسئ</string>
     <string name="ab_share_t">اپ شریک کړئ</string>
-    <string name="ab_share_text">که نوښتګر مو خوښ شو، له ملګرو سره یې شریک کړئ.</string>
+    <string name="ab_share_text">که نګارلیب مو خوښ شو، له ملګرو سره یې شریک کړئ.</string>
     <string name="ab_share_now">همدا اوس شریک کړئ</string>
-    <string name="ab_share_msg">نوښتګر: پر عکسونو د پښتو متن او ډیزاین اپ. له دې ځایه یې ښکته کړئ:</string>
+    <string name="ab_share_msg">نګارلیب: پر عکسونو د پښتو متن او ډیزاین اپ. له دې ځایه یې ښکته کړئ:</string>
     <string name="layer_locked">دا لیر لاک دی؛ لومړی یې خلاص کړئ</string>
     <string name="trial_end_t">د ازمېښتي نسخې موده پای ته ورسېده</string>
-    <string name="trial_end_text">د نوښتګر د دې ازمېښتي نسخې لس ورځې پوره شوې. ډېر ژر به د دې برنامې اصلي او رسمي نسخه په Play Store کې خپره شي. هیله ده زموږ ټلګرام چینل تعقیب کړئ، هلته به موږ لینک درکړو.</string>
+    <string name="trial_end_text">د نګارلیب د دې ازمېښتي نسخې لس ورځې پوره شوې. ډېر ژر به د دې برنامې اصلي او رسمي نسخه په Play Store کې خپره شي. هیله ده زموږ ټلګرام چینل تعقیب کړئ، هلته به موږ لینک درکړو.</string>
     <string name="trial_feedback">هیله ده خپل نظریات او وړاندیزونه د دې برنامې په اړه له موږ سره شریک کړئ.</string>
     <string name="trial_close">بندول</string>
     <string name="trial_left">د ازمېښتي نسخې پاتې ورځې: %1$d</string>
     <string name="tg_channel">ټلګرام چینل</string>
     <string name="tg_ghora">غوره ګرافیکس پروډکشن ټلګرام</string>
     <string name="ab_feedback_t">نظر او وړاندیز</string>
-    <string name="ab_test_text">دا د نوښتګر ازمېښتي نسخه ده او لس ورځې کار کوي. اصلي او رسمي نسخه به ډېر ژر په Play Store کې خپره شي؛ لینک به یې زموږ په ټلګرام چینل کې درکړو.</string>
+    <string name="ab_test_text">دا د نګارلیب ازمېښتي نسخه ده او لس ورځې کار کوي. اصلي او رسمي نسخه به ډېر ژر په Play Store کې خپره شي؛ لینک به یې زموږ په ټلګرام چینل کې درکړو.</string>
     <string name="ab_full_t">بشپړه نسخه</string>
-    <string name="ab_full_text">نوښتګر وړیا دی او هیڅ وخت محدودیت نه لري. رسمي نسخه به ډېر ژر په Play Store کې راشي؛ لینک به یې زموږ په ټلګرام چینل کې درکړو.</string>
+    <string name="ab_full_text">نګارلیب وړیا دی او هیڅ وخت محدودیت نه لري. رسمي نسخه به ډېر ژر په Play Store کې راشي؛ لینک به یې زموږ په ټلګرام چینل کې درکړو.</string>
     <string name="bz_mode">د بېزیر حالت</string>
     <string name="bz_add">ټکي زیاتول</string>
     <string name="bz_curve">کږول</string>
@@ -324,17 +324,17 @@
     <string name="pp_curl_size">د قات اندازه</string>
     <string name="pp_paper_color">د پاڼې رنګ</string>
     <string name="plp_save">د plp فایل په ډول ساتل</string>
-    <string name="plp_open">plp فایل راوړل (نوښتګر یا PixelLab)</string>
+    <string name="plp_open">plp فایل راوړل (نګارلیب یا PixelLab)</string>
     <string name="plp_saving">پروژه د plp فایل په ډول ساتل کېږي…</string>
     <string name="plp_saved">پروژه د plp فایل په ډول وساتل شوه</string>
     <string name="plp_err_save">plp فایل ونه ساتل شو</string>
     <string name="plp_opened">پروژه راوړل شوه</string>
-    <string name="plp_err_open">دا فایل د نوښتګر پروژه نه ده، یا خراب دی</string>
+    <string name="plp_err_open">دا فایل د نګارلیب پروژه نه ده، یا خراب دی</string>
     <string name="bg_ai_offline">د انسان شالید لرې شو (بې انټرنېټه AI)</string>
     <string name="bg_ai_downloading">د شیانو لپاره قوي AI ښکته کېږي: %1$d%%</string>
     <string name="plab_opened">د PixelLab پروژه راوړل شوه</string>
     <string name="plab_fonts_title">ځینې فونټونه نشته</string>
-    <string name="plab_fonts_text">دا پروژه هغه فونټونه کاروي چې د PixelLab په فولډر کې دي، نه د plp فایل دننه. یو ځل د PixelLab فولډر وټاکئ (Internal storage › pixelLab)، نوښتګر به پخپله پکې فونټونه پیدا کړي. تر هغه پورې دا متنونه په بل فونټ ښکاري:</string>
+    <string name="plab_fonts_text">دا پروژه هغه فونټونه کاروي چې د PixelLab په فولډر کې دي، نه د plp فایل دننه. یو ځل د PixelLab فولډر وټاکئ (Internal storage › pixelLab)، نګارلیب به پخپله پکې فونټونه پیدا کړي. تر هغه پورې دا متنونه په بل فونټ ښکاري:</string>
     <string name="plab_fonts_text_again">دا فونټونه په ټاکلي فولډر کې هم ونه موندل شول. که په بل فولډر کې وي، هغه وټاکئ، یا یې د «فونټ راوړل» په تڼۍ زیات کړئ:</string>
     <string name="plab_pick_folder">فولډر ټاکل</string>
     <string name="plab_later">وروسته</string>
@@ -456,7 +456,7 @@
     <string name="lang_title">ژبه وټاکئ</string>
     <string name="lang_system">د سیسټم ژبه</string>
     <string name="t_language">ژبه</string>
-    <string name="ob_welcome">نوښتګر ته ښه راغلاست</string>
+    <string name="ob_welcome">نګارلیب ته ښه راغلاست</string>
     <string name="ob_subtitle">پر عکسونو د پښتو متن او ډیزاین اپ</string>
     <string name="ob_next">بل</string>
     <string name="ob_start">پیل</string>
@@ -499,7 +499,7 @@
     <string name="t_settings">تنظیمات</string>
     <string name="set_export">د صادرولو کیفیت او اندازه</string>
     <string name="set_guide">د کارونې لارښود</string>
-    <string name="tut_title">د نوښتګر کارونه</string>
+    <string name="tut_title">د نګارلیب کارونه</string>
     <string name="tut_sub">یو چټک لارښود چې پیل وکړئ</string>
     <string name="tut1_t">ډیزاین پیل کړئ</string>
     <string name="tut1_d">له «ټمپلیټونو» څخه یو چمتو ډیزاین پرانیزئ، یا د + تڼۍ کېکاږئ د سپینې پاڼې لپاره. د پوست سره سمه اندازه وټاکئ.</string>

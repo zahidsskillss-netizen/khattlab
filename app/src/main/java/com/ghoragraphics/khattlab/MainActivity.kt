@@ -388,7 +388,7 @@ class MainActivity : Activity(), EditorView.Listener {
             .show()
     }
 
-    /** A photo shared into NawakhtGar from the gallery or another app. */
+    /** A photo shared into NigarLab from the gallery or another app. */
     private fun handleIncoming(i: Intent?) {
         if (i == null) return
         if (i.action == Intent.ACTION_VIEW) {
@@ -3245,7 +3245,7 @@ class MainActivity : Activity(), EditorView.Listener {
     /** Asks where to save project [id] as a .plp file (file manager, Drive...). */
     private fun exportPlp(id: String) {
         plpExportId = id
-        val base = projects.nameOf(id).ifEmpty { "NawakhtGar" }.replace(Regex("[\\\\/:*?\"<>|]"), "-").trim()
+        val base = projects.nameOf(id).ifEmpty { "NigarLab" }.replace(Regex("[\\\\/:*?\"<>|]"), "-").trim()
         val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/octet-stream"
@@ -3290,7 +3290,7 @@ class MainActivity : Activity(), EditorView.Listener {
         } ?: ""
     } catch (e: Exception) { "" }
 
-    /** Opens a .plp file: a NawakhtGar project, or a PixelLab project. */
+    /** Opens a .plp file: a NigarLab project, or a PixelLab project. */
     private fun readPlp(uri: Uri) {
         toast(R.string.project_opening)
         val name = displayName(uri).substringBeforeLast('.').ifBlank { defaultName() }
@@ -3329,7 +3329,7 @@ class MainActivity : Activity(), EditorView.Listener {
     private var lastPixelLabName = ""
 
     /**
-     * Turns a PixelLab .plp into a NawakhtGar project. [again] = the same file once more (after fonts
+     * Turns a PixelLab .plp into a NigarLab project. [again] = the same file once more (after fonts
      * were found), replacing the project it made the first time.
      */
     private fun importPixelLab(file: java.io.File, name: String, again: Boolean) {
@@ -3694,7 +3694,7 @@ class MainActivity : Activity(), EditorView.Listener {
         val q = if (jpg) exportQuality else 100
         if (!share) {
             saveProject(true)
-            val name = "NawakhtGar_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + if (jpg) ".jpg" else ".png"
+            val name = "NigarLab_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + if (jpg) ".jpg" else ".png"
             Thread {
                 val ok = ImageIO.saveToGallery(this, bmp, name, jpg, q)
                 runOnUiThread {

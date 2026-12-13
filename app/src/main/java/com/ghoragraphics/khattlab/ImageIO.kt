@@ -70,7 +70,7 @@ object ImageIO {
         }
     }
 
-    /** Saves to Pictures/NawakhtGar so it shows in the phone's gallery. */
+    /** Saves to Pictures/NigarLab so it shows in the phone's gallery. */
     fun saveToGallery(ctx: Context, bmp: Bitmap, name: String): Boolean = saveToGallery(ctx, bmp, name, false, 100)
 
     /** [jpg] = JPG with [quality] (smaller file, no see-through), otherwise PNG. */
@@ -82,7 +82,7 @@ object ImageIO {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, name)
                     put(MediaStore.Images.Media.MIME_TYPE, mime)
-                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/NawakhtGar")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/NigarLab")
                     put(MediaStore.Images.Media.IS_PENDING, 1)
                 }
                 val cr = ctx.contentResolver
@@ -94,7 +94,7 @@ object ImageIO {
                 ok
             } else {
                 @Suppress("DEPRECATION")
-                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "NawakhtGar")
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "NigarLab")
                 dir.mkdirs()
                 val f = File(dir, name)
                 val ok = FileOutputStream(f).use { bmp.compress(fmt, quality, it) }
@@ -114,7 +114,7 @@ object ImageIO {
             val dir = File(ctx.cacheDir, "share")
             dir.mkdirs()
             dir.listFiles()?.forEach { it.delete() }
-            val name = "NawakhtGar_${System.currentTimeMillis()}." + if (jpg) "jpg" else "png"
+            val name = "NigarLab_${System.currentTimeMillis()}." + if (jpg) "jpg" else "png"
             val f = File(dir, name)
             FileOutputStream(f).use { bmp.compress(if (jpg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, it) }
             Uri.parse("content://${ShareProvider.AUTHORITY}/$name")

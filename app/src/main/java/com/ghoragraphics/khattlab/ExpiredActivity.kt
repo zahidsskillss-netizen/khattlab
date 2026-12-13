@@ -44,7 +44,7 @@ class ExpiredActivity : Activity() {
             setPadding(dp(24), dp(48), dp(24), dp(32))
         }
         root.addView(ImageView(this).apply { setImageResource(R.drawable.app_logo) }, LinearLayout.LayoutParams(dp(110), dp(110)))
-        root.addView(text("NawakhtGar", 28f, 0xFFFFFFFF.toInt(), bold).apply { setPadding(0, dp(14), 0, dp(18)) })
+        root.addView(text("NigarLab", 28f, 0xFFFFFFFF.toInt(), bold).apply { setPadding(0, dp(14), 0, dp(18)) })
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

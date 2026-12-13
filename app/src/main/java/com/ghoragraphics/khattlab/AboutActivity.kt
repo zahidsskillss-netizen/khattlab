@@ -129,7 +129,7 @@ class AboutActivity : Activity() {
             elevation = dp(6).toFloat()
         }
         h.addView(logo, LinearLayout.LayoutParams(dp(104), dp(104)))
-        h.addView(text("NawakhtGar", 30f, 0xFFFFFFFF.toInt(), bold).apply {
+        h.addView(text("NigarLab", 30f, 0xFFFFFFFF.toInt(), bold).apply {
             gravity = Gravity.CENTER; letterSpacing = 0.08f; setPadding(0, dp(14), 0, dp(2))
         })
         h.addView(text(getString(R.string.ab_tagline), 14f, 0xD9FFFFFF.toInt(), body).apply { gravity = Gravity.CENTER })

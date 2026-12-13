@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NawakhtGar</string>
+    <string name="app_name">NigarLab</string>
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
     <string name="share">Share</string>
@@ -63,9 +63,9 @@
     <string name="text_hint">Type your text here…</string>
     <string name="exit_confirm">Your work will not be saved. Exit?</string>
     <string name="new_confirm">Start a new blank page? (You can bring it back with Undo.)</string>
-    <string name="about_text">NawakhtGar — version %1$s\n\nAn app for writing text and designing on photos in Pashto, Dari, Arabic and English.\n\nDeveloper: Zahid Ullah Alokozay\nGhora Graphics Production\n\nTelegram channel: t.me/pashtoapp</string>
+    <string name="about_text">NigarLab — version %1$s\n\nAn app for writing text and designing on photos in Pashto, Dari, Arabic and English.\n\nDeveloper: Zahid Ullah Alokozay\nGhora Graphics Production\n\nTelegram channel: t.me/pashtoapp</string>
     <string name="loading">Loading image…</string>
-    <string name="saved">Saved to gallery (Pictures/NawakhtGar)</string>
+    <string name="saved">Saved to gallery (Pictures/NigarLab)</string>
     <string name="err_save">Could not save, try again</string>
     <string name="err_image">This image could not be opened</string>
     <string name="err_font">This font was not accepted. Only .ttf or .otf files</string>
@@ -237,7 +237,7 @@
     <string name="ab_tagline">A Pashto text &amp; design app for photos</string>
     <string name="ab_version">Version</string>
     <string name="ab_app_t">About the app</string>
-    <string name="ab_app_text">NawakhtGar is an app for writing text in Pashto, Dari, Arabic and English on photos and making beautiful designs — everything a designer wants on a phone.</string>
+    <string name="ab_app_text">NigarLab is an app for writing text in Pashto, Dari, Arabic and English on photos and making beautiful designs — everything a designer wants on a phone.</string>
     <string name="ab_f1">Free perspective: drag each corner on its own</string>
     <string name="ab_f2">Round each corner of a shape separately</string>
     <string name="ab_f3">Outline: follows the shape but with a gap</string>
@@ -246,7 +246,7 @@
     <string name="ab_f6">3D text, shadow, reflection and saved projects</string>
     <string name="ab_dev_t">Developer</string>
     <string name="ab_dev_name">Zahid Ullah Alokozay</string>
-    <string name="ab_maker">Maker of NawakhtGar</string>
+    <string name="ab_maker">Maker of NigarLab</string>
     <string name="ab_me_text">Graphic designer and video editor with 3+ years of experience, and founder of Ghora Graphics Production.</string>
     <string name="ab_chip1">Graphic design</string>
     <string name="ab_chip2">Video editing</string>
@@ -266,21 +266,21 @@
     <string name="ab_s5">Mobile app development</string>
     <string name="ab_contact_now">Contact now</string>
     <string name="ab_share_t">Share the app</string>
-    <string name="ab_share_text">If you like NawakhtGar, share it with your friends.</string>
+    <string name="ab_share_text">If you like NigarLab, share it with your friends.</string>
     <string name="ab_share_now">Share now</string>
-    <string name="ab_share_msg">NawakhtGar: a Pashto text &amp; design app for photos. Download it here:</string>
+    <string name="ab_share_msg">NigarLab: a Pashto text &amp; design app for photos. Download it here:</string>
     <string name="layer_locked">This layer is locked; unlock it first</string>
     <string name="trial_end_t">The trial period has ended</string>
-    <string name="trial_end_text">The trial days of this version of NawakhtGar are over. The full, official version will be published on the Play Store soon. Please follow our Telegram channel, where we will share the link.</string>
+    <string name="trial_end_text">The trial days of this version of NigarLab are over. The full, official version will be published on the Play Store soon. Please follow our Telegram channel, where we will share the link.</string>
     <string name="trial_feedback">Please share your thoughts and suggestions about the app with us.</string>
     <string name="trial_close">Close</string>
     <string name="trial_left">Trial days left: %1$d</string>
     <string name="tg_channel">Telegram channel</string>
     <string name="tg_ghora">Ghora Graphics Production Telegram</string>
     <string name="ab_feedback_t">Feedback &amp; suggestions</string>
-    <string name="ab_test_text">This is a trial version of NawakhtGar. The full, official version will be published on the Play Store soon; we will share the link on our Telegram channel.</string>
+    <string name="ab_test_text">This is a trial version of NigarLab. The full, official version will be published on the Play Store soon; we will share the link on our Telegram channel.</string>
     <string name="ab_full_t">Full version</string>
-    <string name="ab_full_text">NawakhtGar is free with no time limit. The official Play Store version is coming soon; we will share the link on our Telegram channel.</string>
+    <string name="ab_full_text">NigarLab is free with no time limit. The official Play Store version is coming soon; we will share the link on our Telegram channel.</string>
     <string name="bz_mode">Pen mode</string>
     <string name="bz_add">Add points</string>
     <string name="bz_curve">Curve</string>
@@ -324,17 +324,17 @@
     <string name="pp_curl_size">Curl size</string>
     <string name="pp_paper_color">Paper color</string>
     <string name="plp_save">Save as .plp file</string>
-    <string name="plp_open">Open .plp file (NawakhtGar or PixelLab)</string>
+    <string name="plp_open">Open .plp file (NigarLab or PixelLab)</string>
     <string name="plp_saving">Saving project as .plp file…</string>
     <string name="plp_saved">Project saved as a .plp file</string>
     <string name="plp_err_save">The .plp file could not be saved</string>
     <string name="plp_opened">Project opened</string>
-    <string name="plp_err_open">This file is not a NawakhtGar project, or it is damaged</string>
+    <string name="plp_err_open">This file is not a NigarLab project, or it is damaged</string>
     <string name="bg_ai_offline">Person background removed (offline AI)</string>
     <string name="bg_ai_downloading">Downloading stronger object AI: %1$d%%</string>
     <string name="plab_opened">PixelLab project opened</string>
     <string name="plab_fonts_title">Some fonts are missing</string>
-    <string name="plab_fonts_text">This project uses fonts kept in the PixelLab folder, not inside the .plp file. Pick the PixelLab folder once (Internal storage › pixelLab) and NawakhtGar will find the fonts. Until then these texts show in another font:</string>
+    <string name="plab_fonts_text">This project uses fonts kept in the PixelLab folder, not inside the .plp file. Pick the PixelLab folder once (Internal storage › pixelLab) and NigarLab will find the fonts. Until then these texts show in another font:</string>
     <string name="plab_fonts_text_again">These fonts were not found in the chosen folder either. If they are in another folder, pick it, or add them with the Import font button:</string>
     <string name="plab_pick_folder">Pick folder</string>
     <string name="plab_later">Later</string>
@@ -456,7 +456,7 @@
     <string name="lang_title">Choose language</string>
     <string name="lang_system">System default</string>
     <string name="t_language">Language</string>
-    <string name="ob_welcome">Welcome to NawakhtGar</string>
+    <string name="ob_welcome">Welcome to NigarLab</string>
     <string name="ob_subtitle">A Pashto text &amp; design app for photos</string>
     <string name="ob_next">Next</string>
     <string name="ob_start">Start</string>
@@ -499,7 +499,7 @@
     <string name="t_settings">Settings</string>
     <string name="set_export">Export quality &amp; size</string>
     <string name="set_guide">How to use (guide)</string>
-    <string name="tut_title">How to use NawakhtGar</string>
+    <string name="tut_title">How to use NigarLab</string>
     <string name="tut_sub">A quick guide to get you started</string>
     <string name="tut1_t">Start a design</string>
     <string name="tut1_d">Open a ready template from Templates, or tap the + button for a blank page. Pick a canvas size that fits your post.</string>

@@ -22,10 +22,10 @@ import kotlin.math.sqrt
  * the pictures and fonts it uses in /res, and a thumbnail.
  *
  * Step 1 [read] runs in the background: unzip, read the JSON, prepare every picture.
- * Step 2 [build] runs on the main thread: add the fonts, make NawakhtGar layers.
+ * Step 2 [build] runs on the main thread: add the fonts, make NigarLab layers.
  *
  * Fonts PixelLab took from its own fonts folder are not inside the .plp; they are looked up in
- * NawakhtGar's fonts by file name, and listed in [Result.missingFonts] when not found.
+ * NigarLab's fonts by file name, and listed in [Result.missingFonts] when not found.
  */
 object PixelLabImport {
 

@@ -202,7 +202,7 @@ class ImageSearchActivity : Activity() {
                 val c = url.openConnection() as HttpURLConnection
                 c.connectTimeout = 15000; c.readTimeout = 20000
                 c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "NawakhtGar/1.0 (Android image picker)")
+                c.setRequestProperty("User-Agent", "NigarLab/1.0 (Android image picker)")
                 c.setRequestProperty("Accept", "application/json")
                 if (c.responseCode in 200..299) {
                     anyOk = true
@@ -236,7 +236,7 @@ class ImageSearchActivity : Activity() {
                 val c = url.openConnection() as HttpURLConnection
                 c.connectTimeout = 15000; c.readTimeout = 20000
                 c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "NawakhtGar/1.0")
+                c.setRequestProperty("User-Agent", "NigarLab/1.0")
                 c.setRequestProperty("Accept", "application/json")
                 if (c.responseCode in 200..299) {
                     anyOk = true
@@ -263,7 +263,7 @@ class ImageSearchActivity : Activity() {
                     val c = url.openConnection() as HttpURLConnection
                     c.connectTimeout = 15000; c.readTimeout = 20000
                     c.instanceFollowRedirects = true
-                    c.setRequestProperty("User-Agent", "NawakhtGar/1.0")
+                    c.setRequestProperty("User-Agent", "NigarLab/1.0")
                     if (c.responseCode in 200..299) {
                         anyOk = true
                         val body = c.inputStream.bufferedReader().use { it.readText() }
@@ -309,7 +309,7 @@ class ImageSearchActivity : Activity() {
             val c = URL(u).openConnection() as HttpURLConnection
             c.connectTimeout = 15000; c.readTimeout = 25000
             c.instanceFollowRedirects = true
-            c.setRequestProperty("User-Agent", "NawakhtGar/1.0")
+            c.setRequestProperty("User-Agent", "NigarLab/1.0")
             if (c.responseCode !in 200..299) { c.disconnect(); return null }
             val bytes = c.inputStream.use { it.readBytes() }
             c.disconnect()
