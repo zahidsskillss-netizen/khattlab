@@ -523,16 +523,6 @@ class MainActivity : Activity(), EditorView.Listener {
         setStroke(dp(if (selected) 3 else 1), if (selected) accent else 0x33000000)
     }
 
-    /** Lighten a colour towards white by [f] (0..1), keeping alpha. */
-    private fun lighten(c: Int, f: Float): Int {
-        val a = (c ushr 24) and 0xFF
-        val r = ((c ushr 16) and 0xFF)
-        val g = ((c ushr 8) and 0xFF)
-        val b = (c and 0xFF)
-        fun up(x: Int) = (x + (255 - x) * f).roundToInt().coerceIn(0, 255)
-        return (a shl 24) or (up(r) shl 16) or (up(g) shl 8) or up(b)
-    }
-
     /** Rounded button background with a subtle top-light gradient so it looks slightly raised (3D). */
     private fun pill(color: Int, strokeColor: Int) = GradientDrawable().apply {
         cornerRadius = dp(16).toFloat()
