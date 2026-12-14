@@ -523,9 +523,21 @@ class MainActivity : Activity(), EditorView.Listener {
         setStroke(dp(if (selected) 3 else 1), if (selected) accent else 0x33000000)
     }
 
+    /** Lighten a colour towards white by [f] (0..1), keeping alpha. */
+    private fun lighten(c: Int, f: Float): Int {
+        val a = (c ushr 24) and 0xFF
+        val r = ((c ushr 16) and 0xFF)
+        val g = ((c ushr 8) and 0xFF)
+        val b = (c and 0xFF)
+        fun up(x: Int) = (x + (255 - x) * f).roundToInt().coerceIn(0, 255)
+        return (a shl 24) or (up(r) shl 16) or (up(g) shl 8) or up(b)
+    }
+
+    /** Rounded button background with a subtle top-light gradient so it looks slightly raised (3D). */
     private fun pill(color: Int, strokeColor: Int) = GradientDrawable().apply {
-        cornerRadius = dp(18).toFloat()
-        setColor(color)
+        cornerRadius = dp(16).toFloat()
+        colors = intArrayOf(lighten(color, 0.18f), color, lighten(color, -0.08f))
+        orientation = GradientDrawable.Orientation.TOP_BOTTOM
         setStroke(dp(1), strokeColor)
     }
 
@@ -734,8 +746,8 @@ class MainActivity : Activity(), EditorView.Listener {
     private fun label(res: Int): View = TextView(this).apply {
         setText(res)
         setTextColor(textDim)
-        textSize = 14f
-        setPadding(0, dp(6), 0, dp(2))
+        textSize = 12f
+        setPadding(0, dp(5), 0, dp(2))
     }
 
     private fun openPanel(key: String) {
@@ -1839,11 +1851,12 @@ class MainActivity : Activity(), EditorView.Listener {
 
     private fun chip(name: String, on: Boolean, onClick: () -> Unit): TextView = TextView(this).apply {
         text = name
-        textSize = 15f
+        textSize = 13f
         gravity = Gravity.CENTER
-        setPadding(dp(18), dp(10), dp(18), dp(10))
+        setPadding(dp(14), dp(7), dp(14), dp(7))
         setTextColor(if (on) 0xFF141416.toInt() else textMain)
         background = pill(if (on) gold else chipBg, if (on) gold else line)
+        elevation = dp(2).toFloat()
         setOnClickListener { onClick() }
     }
 
@@ -3655,7 +3668,7 @@ class MainActivity : Activity(), EditorView.Listener {
             box.addView(chipRow(names, sizes.indexOf(exportSize).coerceAtLeast(0)) { i -> exportSize = sizes[i]; build() })
             box.addView(TextView(this).apply {
                 setText(if (exportJpg) R.string.exp_hint_jpg else R.string.exp_hint_png)
-                textSize = 12.5f; setTextColor(textDim); setPadding(dp(4), dp(10), dp(4), dp(6))
+                textSize = 11f; setTextColor(textDim); setPadding(dp(4), dp(8), dp(4), dp(6))
             })
             applyUiFont(box)
         }

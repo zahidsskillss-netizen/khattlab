@@ -18,6 +18,26 @@
 
     <style name="DialogTheme" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">@color/gold</item>
+        <item name="android:windowTitleStyle">@style/DialogTitle</item>
+        <item name="android:buttonBarButtonStyle">@style/DialogButton</item>
+        <item name="android:textAppearanceMedium">@style/DialogItemText</item>
+    </style>
+
+    <!-- Smaller, tidier dialog title -->
+    <style name="DialogTitle" parent="@android:style/TextAppearance.Material.DialogWindowTitle">
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- Smaller dialog action buttons -->
+    <style name="DialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/gold</item>
+        <item name="android:minHeight">40dp</item>
+    </style>
+
+    <!-- Smaller list items inside dialogs (e.g. Settings) -->
+    <style name="DialogItemText" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:textSize">14sp</item>
     </style>
 
     <style name="TopIcon">
