@@ -11,8 +11,8 @@ android {
         applicationId = "com.ghoragraphics.nawakhtgar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 53
-        versionName = "6.8"
+        versionCode = 54
+        versionName = "6.9"
         // 64-bit phones only: one copy of the AI library keeps the APK small enough to download in one go
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -20,6 +20,16 @@ android {
     // keep the AI library compressed inside the APK (smaller download)
     packaging {
         jniLibs { useLegacyPackaging = true }
+    }
+
+    // Ship EVERY language inside the base install so the in-app language picker
+    // (Pashto, Dari, etc.) always works, even when the phone's system language differs.
+    // Without this, an AAB only delivers the device-language resources and the
+    // in-app switch falls back to English.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     // One fixed key, so every new APK installs over the old one (projects are kept)
